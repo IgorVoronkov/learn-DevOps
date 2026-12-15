@@ -39,9 +39,22 @@ Check which relevant files and services already exist before starting a lesson. 
 ## Learning progress and session handoff
 
 - Use [ROADMAP.md](ROADMAP.md) for stage order, practice, completion criteria, and completion checkboxes. Use [PROGRESS.md](PROGRESS.md) for the current checkpoint and its status.
-- At session start, read both files. Locate the checkpoint stage by ID, verify the relevant repository or service state, and resume from the recorded next action in the indicated environment.
-- Work on one stage per session. When its exit check passes, check off the stage in the roadmap, record the result, and point the checkpoint to the next stage. After the final stage, record course completion. Start each new stage in a new session using a checkout with the latest course files.
-- Update [PROGRESS.md](PROGRESS.md) at meaningful checkpoints and before ending a session. Record brief, verified results, key concepts and decisions, open questions or blockers, and one concrete next action. If the stage is unfinished, keep the checkpoint on it and record the last verified step.
+- At session start, read both files. Locate the checkpoint stage by ID, verify the relevant repository or service state, and resume from the recorded next action in the indicated environment. If the checklist, checkpoint, or environment disagree, verify the disputed stage's exit check, correct its checkbox, and set the checkpoint to the first unfinished stage. If every stage is verified, use the completed checkpoint.
+- Work on one stage per session. When its exit check passes, record the result, tick the roadmap checkbox, and update the checkpoint together. Point it to the next unfinished stage with status `Pending`. Start that stage in a new session using a checkout with the latest course files. After the final stage, keep the checkpoint on `A01`, set the status to `Completed`, and record the verified course completion. The checkpoint then needs no environment or next action.
+- Use `Pending` for a stage that has yet to start, `In progress` for a stage underway, `Blocked` when a specific prerequisite prevents progress, and `Completed` once the entire course is complete. For an unfinished stage, keep the checkpoint on that stage and record the last verified step and one concrete next action with its environment. For a blocked stage, record the prerequisite and the action that can resolve it.
+- Update [PROGRESS.md](PROGRESS.md) at meaningful checkpoints and before ending a session. Keep open questions and blockers current. Under verified results, use a heading with the stage ID and title. Record `Result`, `Evidence`, and `Learned` in a few lines. Add `Practice` to note what the learner verified independently or with help, and `Review later` for misconceptions or topics worth revisiting. Include these last two fields when useful. Mark stage completion when the technical exit check passes.
+
+### Example progress entry
+
+```markdown
+### S02 — Docker on the server
+
+- **Result** — The deployment user can run containers and use Compose v2 on the VPS.
+- **Evidence** — `docker run --rm hello-world` and `docker compose version` succeeded as the deployment user.
+- **Learned** — The Docker client sends requests to the daemon.
+- **Practice** — The learner independently checked the installed Compose version.
+- **Review later** — Docker socket permissions.
+```
 
 ## Language
 

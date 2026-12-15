@@ -51,7 +51,7 @@ Check off a stage once its exit check passes.
 
 - **Start with** the server's public IP and control of the project domain or subdomain.
 - **Steps** — Set up the NGINX site, point DNS to the server, and issue a Let's Encrypt certificate with Certbot. Use a temporary response to verify HTTPS before application containers exist. If using Cloudflare, check the configured record and verify the origin separately when proxying is enabled.
-- **Practice** — Set or inspect the DNS record, validate the NGINX configuration, and request the site from the local terminal.
+- **Practice** — Set or inspect the DNS record, validate the NGINX configuration, and request the site from the local terminal. Use a sample `502 Bad Gateway` response and NGINX error log to identify which connection failed.
 - **Done when** — `nginx -t` passes on the server, the public hostname returns the expected response over HTTPS, and the origin presents a valid certificate for that hostname.
 
 ### S04 Server Compose configuration
@@ -59,7 +59,7 @@ Check off a stage once its exit check passes.
 - **Start with** Docker, the NGINX site, and the course's application topology.
 - **Steps** — Prepare the application directory and a private server `.env`. Define frontend, backend, and PostgreSQL services in the root `docker-compose.yml`. Use image variables for the applications, a persistent database volume, and consistent upstream ports for NGINX and Compose. Keep the versioned Compose file as the source for the server copy.
 - **Practice** — Trace how Compose reads an image variable and how the backend reaches the database by service name.
-- **Done when** — `docker compose config --quiet` succeeds for the server configuration with private environment values and valid image references. Application startup is verified when both images are available.
+- **Done when** — `docker compose config --quiet` succeeds on the VPS with private environment values and syntactically valid placeholder image references. D03 verifies published image availability and D04 verifies server startup.
 
 ## Deployment automation
 
@@ -69,14 +69,14 @@ Check off a stage once its exit check passes.
 
 - **Start with** the Compose service layout from S04 and the course starter application.
 - **Steps** — Bring the React and Node.js applications into `front/` and `back/` and inspect their npm scripts and runtime requirements. Review or add each Dockerfile, build both images locally, and verify the frontend, API, and database together with the root Compose file.
-- **Practice** — Build one image and use container logs and health status to verify startup.
+- **Practice** — Build one image and use container logs and health status to verify startup. In the local stack, use the same checks to diagnose a deliberately incorrect API health check and restore it.
 - **Done when** — The frontend loads locally, the API health check succeeds, and an API request that uses PostgreSQL succeeds.
 
 ### D02 Change-aware CI checks
 
-- **Start with** a working local stack and verified check commands for both applications.
-- **Steps** — Add a reusable GitHub Actions workflow for lint and tests. On pushes to `main`, detect changes in the actual `front/` and `back/` paths and run checks for each affected service. Represent the two services independently so a single push can affect both.
-- **Practice** — Predict which jobs run for a frontend-only change, a two-service change, and a Markdown-only change. Compare the predictions with Actions results.
+- **Start with** a working local stack and permission to push the project to GitHub.
+- **Steps** — Verify lint and test commands for both applications locally. Create or connect the GitHub repository if needed, verify `origin`, push `main`, and confirm GitHub Actions is enabled. Add a reusable workflow for lint and tests. On pushes to `main`, detect changes in the actual `front/` and `back/` paths and run checks for each affected service. Represent the two services independently so a single push can affect both.
+- **Practice** — Predict which jobs run for a frontend-only change, a two-service change, and a Markdown-only change. Compare the predictions with Actions results. Diagnose a deliberately failing test locally using the same command as CI, then find the equivalent failure in a sample Actions log.
 - **Done when** — A frontend-only push checks only `front/`, a backend-only push checks only `back/`, a push touching both checks both, and a documentation-only push skips application checks.
 
 ### D03 Image publishing
@@ -90,8 +90,8 @@ Check off a stage once its exit check passes.
 
 - **Start with** both application images in the registry, the server Compose configuration, and deployment credentials in GitHub Actions.
 - **Steps** — Install the versioned Compose file on the server, initialize both image references, and run the first deployment. Add the SSH deployment job, serialize updates to the shared `.env`, and update only the affected application image tags. Wire NGINX to the loopback upstreams and verify how to redeploy the preceding working tags if needed.
-- **Practice** — Follow a commit from the Actions run through its image tag to the running container and confirm which other service stayed on its previous tag.
-- **Done when** — The frontend and API both respond over public HTTPS, a push changing one service deploys its new tag while preserving the other, and a push changing both deploys both tags.
+- **Practice** — Follow a commit from the Actions run through its image tag to the running container and confirm which other service stayed on its previous tag. On the training stack, redeploy the preceding working tag, verify it, and restore the current tag.
+- **Done when** — The frontend loads and a database-backed API request succeeds over public HTTPS. A push changing one service deploys its new tag while preserving the other, and a push changing both deploys both tags. A test record remains readable through the API after an application redeployment.
 
 ## Monitoring
 
@@ -100,15 +100,15 @@ Check off a stage once its exit check passes.
 ### M01 Application metrics
 
 - **Start with** the deployed API and a reachable metrics endpoint on the Compose network. Add metrics instrumentation if the starter needs it.
-- **Steps** — Add Prometheus and Grafana to Compose, configure Prometheus to scrape the backend, connect it as a Grafana data source, and load the backend dashboard from the lesson.
-- **Practice** — Send an API request and find its effect in a metric or dashboard panel.
+- **Steps** — Add Prometheus and Grafana to Compose, configure Prometheus to scrape the backend, connect it as a Grafana data source, and load the backend dashboard from the lesson. Keep the Compose and monitoring files in the repository. Manually copy the updated Compose file and its referenced configuration files to the VPS, validate with the existing server `.env`, and apply the changes while preserving the deployed application tags.
+- **Practice** — Send an API request and find its effect in a metric or dashboard panel. Use a sample scrape error to explain why a Prometheus target is `DOWN` and which check could confirm the cause.
 - **Done when** — The backend scrape target is up and a backend metric sampled after the test request is visible in Grafana.
 
 ### M02 Container logs
 
 - **Start with** the running Compose project and a working Grafana instance.
-- **Steps** — Add Loki and a log collector, connect Loki to Grafana, and load the logs dashboard. Use Grafana Alloy for the collector on a new installation. The course uses Promtail, which [reached end of life in March 2026](https://grafana.com/docs/loki/latest/send-data/promtail/).
-- **Practice** — Generate an application log entry and find it in Grafana by container label.
+- **Steps** — Add Loki and a log collector, connect Loki to Grafana, and load the logs dashboard. Deliver the updated Compose and monitoring files to the VPS using the process from M01. Use Grafana Alloy for the collector on a new installation. The course uses Promtail, which [reached end of life in March 2026](https://grafana.com/docs/loki/latest/send-data/promtail/).
+- **Practice** — Generate an application log entry and find it in Grafana by container label. Filter to the API service and find the entry for a specific harmless error, such as a request to an unknown route if the API logs it.
 - **Done when** — A newly generated container log is visible in Grafana through Loki and can be filtered to the correct service.
 
 ### M03 Grafana over HTTPS
