@@ -36,10 +36,12 @@ Check which relevant files and services already exist before starting a lesson. 
 - Before running or suggesting a destructive or disruptive command, explain its likely effect and where it applies. Describe recovery or rollback options when relevant.
 - Protect credentials, private keys, tokens, and other secrets. Use placeholders in examples and redact secret values from shared output and lesson notes.
 
-## Learning progress
+## Learning progress and session handoff
 
-- Read [PROGRESS.md](PROGRESS.md) when resuming the course. Update it at meaningful lesson boundaries with completed topics and exercises, key concepts covered, open questions or areas for more practice, and the next practical step.
-- Record confirmed progress and keep the notes brief.
+- Use [ROADMAP.md](ROADMAP.md) for stage order, practice, completion criteria, and completion checkboxes. Use [PROGRESS.md](PROGRESS.md) for the current checkpoint and its status.
+- At session start, read both files. Locate the checkpoint stage by ID, verify the relevant repository or service state, and resume from the recorded next action in the indicated environment.
+- Work on one stage per session. When its exit check passes, check off the stage in the roadmap, record the result, and point the checkpoint to the next stage. After the final stage, record course completion. Start each new stage in a new session using a checkout with the latest course files.
+- Update [PROGRESS.md](PROGRESS.md) at meaningful checkpoints and before ending a session. Record brief, verified results, key concepts and decisions, open questions or blockers, and one concrete next action. If the stage is unfinished, keep the checkpoint on it and record the last verified step.
 
 ## Language
 

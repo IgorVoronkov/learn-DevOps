@@ -1,21 +1,18 @@
 # Learning Progress
 
-## Current milestone
+Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are complete. Update this file before handing the work to a new session.
 
-Day 3 — Server preparation.
+## Current checkpoint
 
-## Completed topics and exercises
+- **Stage** — [S00 Hosting selection](ROADMAP.md#s00-hosting-selection).
+- **Status** — Pending.
+- **Last verified step** — The course roadmap is in place. The learner has not selected a hosting provider, and no course exercise or VPS access has been verified yet.
+- **Next action** — Define the budget and VPS requirements for S00.
 
-No completed course exercises have been recorded for this project yet.
+## Verified results and learning notes
 
-## Concepts covered
+No completed course exercises have been recorded. Add brief notes by stage ID with the verified result, relevant evidence, and key concepts or decisions.
 
-None recorded yet.
+## Open questions and blockers
 
-## Open questions and practice
-
-None recorded yet.
-
-## Next step
-
-Review the Day 3 server preparation section and check which parts of the server setup are already in place.
+Confirm the budget, acceptable regions, and available payment methods for S00.
