@@ -19,6 +19,10 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 - **Learned** — The home region is set at sign-up and determines where the free instance can be created. Oracle may reclaim idle instances. Application images must be built for `linux/arm64`, and all service images need ARM64 support. [Sign-up guide](https://docs.oracle.com/en-us/iaas/Content/GSG/Tasks/signingup_topic-Sign_Up_for_Free_Oracle_Cloud_Promotion.htm)
 - **Fallbacks** — Contabo Cloud VPS 4 for more memory and disk among the paid options, OVHcloud VPS-1 for the lowest monthly euro price in the comparison, and FirstVDS Razgon SSD for payment through Russia's Faster Payments System (SBP).
 
+## Repository setup
+
+Created the private [IgorVoronkov/learn-DevOps](https://github.com/IgorVoronkov/learn-DevOps) repository and configured it as `origin`. Verified that `main` and `s00-hosting-selection` were pushed and that `main` is the default branch.
+
 ## Open questions and blockers
 
 - Confirm whether Oracle accepts sign-up and card verification for the account country.
