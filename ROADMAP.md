@@ -8,7 +8,7 @@ Start each stage in a new session. Begin with the recorded checkpoint and next a
 
 Check off a stage once its exit check passes.
 
-- [ ] [S00 Hosting selection](#s00-hosting-selection)
+- [x] [S00 Hosting selection](#s00-hosting-selection)
 - [ ] [S01 Server access](#s01-server-access)
 - [ ] [S02 Docker on the server](#s02-docker-on-the-server)
 - [ ] [S03 Public HTTPS entry point](#s03-public-https-entry-point)
@@ -34,6 +34,8 @@ Check off a stage once its exit check passes.
 - **Done when** — `PROGRESS.md` records the chosen provider, plan, region, total monthly cost, and reason for the choice.
 
 ### S01 Server access
+
+[Yandex Cloud server access plan](S01-SERVER-ACCESS.md)
 
 - **Start with** the VPS plan selected in S00 and an SSH public key.
 - **Steps** — Provision the VPS if needed. Identify the host and login user, connect from the local terminal, and check the Ubuntu release and existing services. Identify the public IP and the domain or subdomain intended for the project.
