@@ -6,18 +6,17 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 - **Stage** — [S00 Hosting selection](ROADMAP.md#s00-hosting-selection).
 - **Status** — In progress.
-- **Environment** — Browser, in the Oracle Cloud sign-up form.
-- **Last verified step** — Compared four VPS plans and selected Oracle Cloud Always Free as the primary option. Frankfurt is a candidate home region.
-- **Next action** — In the next session, check sign-up eligibility and the available card verification method for the account country, then choose and record the home region before submitting registration. Close S00 once the region is confirmed. Provision the VPS and verify SSH in S01.
+- **Environment** — Browser, in the Yandex Cloud management console.
+- **Last verified step** — The learner selected Yandex Cloud and confirmed that the billing account is linked and active.
+- **Next action** — Enter the configuration from the [S01 plan](S01-SERVER-ACCESS.md#vm-configuration) in the Compute Cloud creation form and check the total estimated cost before creating any resources. Record the confirmed estimate, close S00, and set the checkpoint to S01 with status `Pending`.
 
 ## Verified results and learning notes
 
 ### S00 — Hosting selection
 
-- **Result** — Oracle Cloud Always Free, Ampere A1 Flex, is the primary choice. The target is one ARM64 instance with Ubuntu 24.04 LTS, 2 OCPUs, 12 GB RAM, and a public IPv4 address. The expected cost is USD 0 per month within the Always Free limits. The memory provides room for the application, PostgreSQL, and monitoring. [Always Free resources](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm)
-- **Evidence** — Oracle documents a free allowance of 2 OCPUs, 12 GB RAM, and 200 GB of block storage across eligible volumes. Account eligibility and instance capacity still need verification. [Free Tier FAQ](https://www.oracle.com/cloud/free/faq/)
-- **Learned** — The home region is set at sign-up and determines where the free instance can be created. Oracle may reclaim idle instances. Application images must be built for `linux/arm64`, and all service images need ARM64 support. [Sign-up guide](https://docs.oracle.com/en-us/iaas/Content/GSG/Tasks/signingup_topic-Sign_Up_for_Free_Oracle_Cloud_Promotion.htm)
-- **Fallbacks** — Contabo Cloud VPS 4 for more memory and disk among the paid options, OVHcloud VPS-1 for the lowest monthly euro price in the comparison, and FirstVDS Razgon SSD for payment through Russia's Faster Payments System (SBP).
+- **Result** — The learner chose Yandex Cloud Compute Cloud. The proposed VM in the Russia region, zone `ru-central1-d`, uses Ubuntu 24.04 LTS, Intel Ice Lake with 2 vCPUs at a 50% baseline, 4 GB RAM, a 30 GB network SSD, and a public IPv4 address. It provides an x86-64 starting point for the application, PostgreSQL, and monitoring.
+- **Evidence** — The learner confirmed active billing. The published rates give an estimate of RUB 2,650 for 720 hours of continuous operation, including the disk and public IPv4, before grants and paid extras. The console estimate still needs confirmation. [Compute Cloud rates](https://github.com/yandex-cloud/docs/blob/master/md-docs/compute/pricing.md) · [Public IP rates](https://yandex.cloud/ru/docs/vpc/pricing#prices-public-ip)
+- **Learned** — The vCPU baseline is the guaranteed share of CPU time. Compute, storage, and public IPv4 each contribute to the cost. [vCPU performance levels](https://yandex.cloud/en/docs/compute/concepts/performance-levels)
 
 ## Repository setup
 
@@ -25,5 +24,4 @@ Created the private [IgorVoronkov/learn-DevOps](https://github.com/IgorVoronkov/
 
 ## Open questions and blockers
 
-- Confirm whether Oracle accepts sign-up and card verification for the account country.
-- Choose the home region before completing registration and check Always Free A1 capacity there when provisioning.
+- Confirm the total estimate in the Compute Cloud creation form for `ru-central1-d`.

@@ -35,6 +35,8 @@ Check off a stage once its exit check passes.
 
 ### S01 Server access
 
+[Yandex Cloud server access plan](S01-SERVER-ACCESS.md)
+
 - **Start with** the VPS plan selected in S00 and an SSH public key.
 - **Steps** — Provision the VPS if needed. Identify the host and login user, connect from the local terminal, and check the Ubuntu release and existing services. Identify the public IP and the domain or subdomain intended for the project.
 - **Practice** — Connect over SSH and use the remote shell to identify the user and OS.
