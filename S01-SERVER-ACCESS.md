@@ -11,12 +11,12 @@ Create the course VM in Compute Cloud and verify key-based SSH access from the M
 | Image | Ubuntu 24.04 LTS |
 | Platform | Intel Ice Lake (`standard-v3`), x86-64 |
 | Compute | 2 vCPUs at a 50% baseline, 4 GB RAM |
-| Boot disk | 30 GB network SSD |
+| Boot disk | 30 GB network HDD |
 | Preemptible | Off |
 | Public IPv4 | Automatically assigned |
 | Linux user | `devops` |
 
-The estimate is RUB 2,650 for 720 hours of continuous operation, including the disk and public IPv4, before grants and paid extras. Verify the total shown in the console before creating the VM. An automatically assigned address can change after a stop and start. Make it static before pointing project DNS at it in S03. [Compute Cloud rates](https://github.com/yandex-cloud/docs/blob/master/md-docs/compute/pricing.md) · [Public IP rates](https://yandex.cloud/ru/docs/vpc/pricing#prices-public-ip) · [Static IP procedure](https://yandex.cloud/ru/docs/compute/operations/vm-control/vm-set-static-ip)
+The console estimate is approximately RUB 2,300 for a month of continuous operation, including the HDD and public IPv4. To save on compute between sessions, use **Stop** in the Compute Cloud console and wait for `STOPPED`. The disk remains attached and billable. On the next start, check the new public IPv4 before connecting over SSH. Make it static before pointing project DNS at it in S03. A static address stays assigned across stops and is billed at the inactive rate while the VM is stopped. [Stop and start a VM](https://yandex.cloud/ru/docs/compute/operations/vm-control/vm-stop-and-start) · [Public IP rates](https://yandex.cloud/ru/docs/vpc/pricing#prices-public-ip) · [Static IP procedure](https://yandex.cloud/ru/docs/compute/operations/vm-control/vm-set-static-ip)
 
 ## 1. Prepare the SSH public key on the Mac
 

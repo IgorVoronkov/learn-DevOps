@@ -8,7 +8,7 @@ Start each stage in a new session. Begin with the recorded checkpoint and next a
 
 Check off a stage once its exit check passes.
 
-- [ ] [S00 Hosting selection](#s00-hosting-selection)
+- [x] [S00 Hosting selection](#s00-hosting-selection)
 - [ ] [S01 Server access](#s01-server-access)
 - [ ] [S02 Docker on the server](#s02-docker-on-the-server)
 - [ ] [S03 Public HTTPS entry point](#s03-public-https-entry-point)
