@@ -35,8 +35,6 @@ Check off a stage once its exit check passes.
 
 ### S01 Server access
 
-[Yandex Cloud server access plan](S01-SERVER-ACCESS.md)
-
 - **Start with** the VPS plan selected in S00 and an SSH public key.
 - **Steps** — Provision the VPS if needed. Identify the host and login user, connect from the local terminal, and check the Ubuntu release and existing services. Identify the public IP and the domain or subdomain intended for the project.
 - **Practice** — Connect over SSH and use the remote shell to identify the user and OS.
@@ -52,7 +50,7 @@ Check off a stage once its exit check passes.
 ### S03 Public HTTPS entry point
 
 - **Start with** the server's public IP and control of the project domain or subdomain.
-- **Steps** — Set up the NGINX site, point DNS to the server, and issue a Let's Encrypt certificate with Certbot. Use a temporary response to verify HTTPS before application containers exist. If using Cloudflare, check the configured record and verify the origin separately when proxying is enabled.
+- **Steps** — Verify that the VPS has a static public IPv4 address before pointing DNS at it. Set up the NGINX site, point DNS to the server, and issue a Let's Encrypt certificate with Certbot. Use a temporary response to verify HTTPS before application containers exist. If using Cloudflare, check the configured record and verify the origin separately when proxying is enabled.
 - **Practice** — Set or inspect the DNS record, validate the NGINX configuration, and request the site from the local terminal. Use a sample `502 Bad Gateway` response and NGINX error log to identify which connection failed.
 - **Done when** — `nginx -t` passes on the server, the public hostname returns the expected response over HTTPS, and the origin presents a valid certificate for that hostname.
 
