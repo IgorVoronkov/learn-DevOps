@@ -4,11 +4,11 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 ## Current checkpoint
 
-- **Stage** — [S01 Server access](ROADMAP.md#s01-server-access).
+- **Stage** — [S02 Docker on the server](ROADMAP.md#s02-docker-on-the-server).
 - **Status** — Pending.
-- **Environment** — Mac terminal.
-- **Last verified step** — The learner confirmed the VM estimate of approximately RUB 2,300 per month for continuous operation.
-- **Next action** — Copy the existing Ed25519 public key to the clipboard as described in the [S01 plan](S01-SERVER-ACCESS.md#1-prepare-the-ssh-public-key-on-the-mac).
+- **Environment** — Mac terminal and the VPS over SSH (`devops@153.51.174.25`).
+- **Last verified step** — S01 is complete: key-based SSH login works as `devops` on Ubuntu 24.04 LTS; the VM's public IPv4 is `153.51.174.25`; no project domain or subdomain exists yet.
+- **Next action** — Connect to the VPS as `devops` and inspect the current Docker installation by running `docker version` and `docker compose version` (S02).
 
 ## Verified results and learning notes
 
@@ -18,10 +18,18 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 - **Evidence** — The learner confirmed active billing and a total console estimate of approximately RUB 2,300 per month with the HDD and public IPv4. The console showed approximate monthly disk costs of RUB 100 for HDD and RUB 400 for SSD. [Compute Cloud rates](https://yandex.cloud/ru/docs/compute/pricing) · [Public IP rates](https://yandex.cloud/ru/docs/vpc/pricing#prices-public-ip)
 - **Learned** — The vCPU baseline is the guaranteed share of CPU time. Stopping the VM pauses vCPU and RAM billing. The disk and any reserved static public IPv4 remain billable. [vCPU performance levels](https://yandex.cloud/en/docs/compute/concepts/performance-levels) · [Compute Cloud rates](https://yandex.cloud/ru/docs/compute/pricing) · [Public IP rates](https://yandex.cloud/ru/docs/vpc/pricing#prices-public-ip)
 
+### S01 — Server access
+
+- **Result** — The VM `learn-devops` runs Ubuntu 24.04 LTS, and key-based SSH login works as the `devops` user. The public IPv4 is `153.51.174.25`. No project domain or subdomain exists yet.
+- **Evidence** — `ssh -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519_learn_devops devops@153.51.174.25` connected after verifying the host key fingerprint against the serial port output. On the server, `whoami` returned `devops`, `cat /etc/os-release` identified Ubuntu 24.04 LTS, and `sudo ss -lntp` completed with the expected listening services.
+- **Learned** — A passphrase encrypts the private key file locally; the server never sees it, and it cannot be recovered if forgotten. The VM stores the authorized key in cloud-init `user-data`, and the `users` module runs once per instance, so changing that key on an existing VM cannot restore access; recreating the empty VM with a new Ed25519 key was the clean solution.
+- **Practice** — The learner verified SSH access with the new key and ran the server inspection commands.
+- **Review later** — SSH host key verification and cloud-init `user-data` versus `ssh-keys` metadata.
+
 ## Repository setup
 
 Created the private [IgorVoronkov/learn-DevOps](https://github.com/IgorVoronkov/learn-DevOps) repository and configured it as `origin`. Verified that `main` and `s00-hosting-selection` were pushed and that `main` is the default branch.
 
 ## Open questions and blockers
 
-- None.
+- No project domain or subdomain yet; needed before S03.
