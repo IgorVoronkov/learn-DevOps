@@ -5,10 +5,10 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 ## Current checkpoint
 
 - **Stage** — [S03 Public HTTPS entry point](ROADMAP.md#s03-public-https-entry-point).
-- **Status** — Pending.
-- **Environment** — Mac terminal, Yandex Cloud console, and the VPS over SSH (`devops@84.201.145.46`; the public IP is dynamic).
-- **Last verified step** — S02 is complete: Docker Engine 29.10.2 and Compose v5.8.1 are installed on the VPS; `devops` is in the `docker` group and can run containers; the Docker service is active and enabled at boot.
-- **Next action** — In the Yandex Cloud console, reserve and attach a static public IPv4 address to `learn-devops` before pointing any DNS record at the server (S03).
+- **Status** — In progress.
+- **Environment** — Mac terminal, Yandex Cloud console, and the VPS over SSH (`devops@84.201.145.46`; static public IPv4). Work is on branch `s03-public-https-entry-point` (local, not pushed yet).
+- **Last verified step** — S02 is complete: Docker Engine 29.10.2 and Compose v5.8.1 are installed on the VPS; `devops` is in the `docker` group and can run containers; the Docker service is active and enabled at boot. For S03, the public IPv4 `84.201.145.46` is reserved as static and attached to `learn-devops`; SSH works at that address and the server's outbound IPv4 matches it. NGINX is not installed yet.
+- **Next action** — Confirm the project domain or subdomain and where its DNS is managed, point its `A` record at `84.201.145.46`, and prepare an NGINX site with a temporary response for HTTPS verification.
 
 ## Verified results and learning notes
 
@@ -40,5 +40,4 @@ Created the private [IgorVoronkov/learn-DevOps](https://github.com/IgorVoronkov/
 
 ## Open questions and blockers
 
-- The VM currently has a dynamic public IPv4 (`84.201.145.46`); S03 requires a static public IPv4 before pointing DNS at the server. A reserved static address in Yandex Cloud remains billable when the VM is stopped.
-- No project domain or subdomain yet; needed before S03.
+- No project domain or subdomain yet; needed before S03 can obtain a certificate. Once chosen, point its `A` record at `84.201.145.46` and confirm the DNS provider (Cloudflare or another).
