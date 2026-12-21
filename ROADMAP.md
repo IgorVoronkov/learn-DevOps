@@ -10,7 +10,7 @@ Check off a stage once its exit check passes.
 
 - [x] [S00 Hosting selection](#s00-hosting-selection)
 - [x] [S01 Server access](#s01-server-access)
-- [ ] [S02 Docker on the server](#s02-docker-on-the-server)
+- [x] [S02 Docker on the server](#s02-docker-on-the-server)
 - [ ] [S03 Public HTTPS entry point](#s03-public-https-entry-point)
 - [ ] [S04 Server Compose configuration](#s04-server-compose-configuration)
 - [ ] [D01 Local application stack](#d01-local-application-stack)

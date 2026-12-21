@@ -4,11 +4,11 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 ## Current checkpoint
 
-- **Stage** — [S02 Docker on the server](ROADMAP.md#s02-docker-on-the-server).
+- **Stage** — [S03 Public HTTPS entry point](ROADMAP.md#s03-public-https-entry-point).
 - **Status** — Pending.
-- **Environment** — Mac terminal and the VPS over SSH (`devops@153.51.174.25`).
-- **Last verified step** — S01 is complete: key-based SSH login works as `devops` on Ubuntu 24.04 LTS; the VM's public IPv4 is `153.51.174.25`; no project domain or subdomain exists yet.
-- **Next action** — Connect to the VPS as `devops` and inspect the current Docker installation by running `docker version` and `docker compose version` (S02).
+- **Environment** — Mac terminal, Yandex Cloud console, and the VPS over SSH (`devops@84.201.145.46`; the public IP is dynamic).
+- **Last verified step** — S02 is complete: Docker Engine 29.10.2 and Compose v5.8.1 are installed on the VPS; `devops` is in the `docker` group and can run containers; the Docker service is active and enabled at boot.
+- **Next action** — In the Yandex Cloud console, reserve and attach a static public IPv4 address to `learn-devops` before pointing any DNS record at the server (S03).
 
 ## Verified results and learning notes
 
@@ -26,10 +26,19 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 - **Practice** — The learner verified SSH access with the new key and ran the server inspection commands.
 - **Review later** — SSH host key verification and cloud-init `user-data` versus `ssh-keys` metadata.
 
+### S02 — Docker on the server
+
+- **Result** — Docker Engine 29.10.2 and Docker Compose v5.8.1 are installed on the VPS; the `devops` deployment user can run containers without `sudo`, and the Docker service starts at boot.
+- **Evidence** — `id` shows `devops` in the `docker` group (988); `docker version` shows both Client and Server 29.10.2; `docker compose version` returns v5.8.1; `docker run --rm hello-world` succeeds; `systemctl is-active docker` and `is-enabled docker` return `active` and `enabled`. The server is reachable at `devops@84.201.145.46` with the same verified host keys as before the dynamic IP change.
+- **Learned** — The Docker CLI sends requests to the daemon through `/var/run/docker.sock`. Access was initially denied because `devops` was not in the `docker` group (socket `root:docker`, mode `660`); after `usermod -aG docker devops`, the change applied only to a new SSH session. Membership in `docker` effectively grants root-equivalent host access.
+- **Practice** — The learner added `devops` to the `docker` group, reconnected over SSH, and container execution was verified.
+- **Review later** — Reading the `Client` and `Server` sections of `docker version`, Docker socket permissions, and the security trade-off of the `docker` group.
+
 ## Repository setup
 
 Created the private [IgorVoronkov/learn-DevOps](https://github.com/IgorVoronkov/learn-DevOps) repository and configured it as `origin`. Verified that `main` and `s00-hosting-selection` were pushed and that `main` is the default branch.
 
 ## Open questions and blockers
 
+- The VM currently has a dynamic public IPv4 (`84.201.145.46`); S03 requires a static public IPv4 before pointing DNS at the server. A reserved static address in Yandex Cloud remains billable when the VM is stopped.
 - No project domain or subdomain yet; needed before S03.
