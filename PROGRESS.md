@@ -5,10 +5,10 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 ## Current checkpoint
 
 - **Stage** — [D01 Local application stack](ROADMAP.md#d01-local-application-stack).
-- **Status** — Pending.
-- **Environment** — New session on the latest `main` after S04 is merged; local repository and VPS over SSH (`devops@84.201.145.46`; static public IPv4) with Docker, Compose, NGINX, HTTPS, and `/opt/ivops` prepared.
-- **Last verified step** — S04 is complete. Root `docker-compose.yml`, `.env.example`, and `.gitignore` are on the S04 branch (pending merge into `main`); the VPS copy `/opt/ivops/docker-compose.yml` matches the repository file by SHA-256, and `/opt/ivops/.env` is private with placeholder image references. `docker compose config --quiet` succeeds on the VPS. The S04 practice check confirmed Compose variable substitution, service-name networking, and startup-order semantics.
-- **Next action** — Start D01 in a new session from the latest `main` following [ROADMAP.md](ROADMAP.md#d01-local-application-stack): bring the React and Node.js starter applications into `front/` and `back/`, review or add their Dockerfiles, and verify the full stack locally with the root Compose file.
+- **Status** — In progress.
+- **Environment** — New session on the `d01-local-application-stack` branch; local repository with Docker and Compose; VPS over SSH (`devops@84.201.145.46`; static public IPv4) remains prepared from S04 and is not changed in D01.
+- **Last verified step** — S04 is complete and merged into `main` (merge commit `3327714`). Root `docker-compose.yml`, `.env.example`, and `.gitignore` are on `main`; the VPS copy `/opt/ivops/docker-compose.yml` matches the repository file by SHA-256, and `/opt/ivops/.env` is private with placeholder image references. `docker compose config --quiet` succeeds on the VPS. The S04 practice check confirmed Compose variable substitution, service-name networking, and startup-order semantics. D01 is decomposed into separate sessions in [plans/D01-local-application-stack.md](plans/D01-local-application-stack.md); no D01 step has been completed yet.
+- **Next action** — In a new session on the `d01-local-application-stack` branch, run D01.1 from [plans/D01-local-application-stack.md](plans/D01-local-application-stack.md): import the starter applications into `front/` and `back/`, inspect their npm scripts and runtime requirements, and record the contract before reviewing Dockerfiles.
 
 ## Verified results and learning notes
 

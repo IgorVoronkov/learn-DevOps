@@ -1,0 +1,232 @@
+# D01 — Local application stack plan
+
+Parent stage: [ROADMAP.md](../ROADMAP.md#d01-local-application-stack)
+
+This plan splits D01 into sessions. Work happens on the `d01-local-application-stack`
+branch. Start each step in a new session on that branch, read
+[ROADMAP.md](../ROADMAP.md) and [PROGRESS.md](../PROGRESS.md), then follow the first step
+whose status is not `Completed`.
+
+Each step ends with its own commit on `d01-local-application-stack` that includes the step's
+files plus its updates to this plan and `PROGRESS.md`. Prepare the diff first and commit only
+after explicit approval for that exact git action; push or merge only with separate approval.
+
+## Goal and boundaries
+
+D01 brings the course starter applications into the monorepo, reviews their Dockerfiles,
+builds both images locally, and verifies the frontend, API, and PostgreSQL together through
+the existing root `docker-compose.yml`.
+
+Out of scope for D01:
+
+- GitHub Actions, lint/test automation, and change detection — D02. Inspect npm scripts only.
+- Publishing images to Docker Hub or using commit-SHA tags — D03. Local tags are used here.
+- VPS changes, server `.env`/Compose updates, NGINX wiring, and deployment — D04. Do not
+  connect to or change the VPS in D01; host NGINX keeps serving the S03 static response.
+- Monitoring, logs, Grafana, and Portainer — M01–M03 and A01.
+
+The root `docker-compose.yml` stays the source of truth. Do not copy the starter's
+`docker-compose.yaml`: it uses `build:` contexts, fixed image names, and a separate `db-init`
+service instead of the S04 image-variable contract. Use it only as reference for build-time
+arguments and healthcheck behavior.
+
+## Agreed contract
+
+- **Starter source:** `https://github.com/it-incubator/final-project` pinned at commit
+  `5b6d95f4907c152237e2963e43fc79c5abf07133`. Copy `backend/` into `back/` and `frontend/`
+  into `front/`. Exclude the generated `backend/coverage/` directory, `node_modules`, build
+  output, and starter root files (`docker-compose.yaml`, root `.gitignore`). Keep per-app
+  `.dockerignore` and `front/.gitignore`.
+- **Backend runtime:** Node.js 22 Alpine image; listens on port `3001`. `server.js` serves
+  `/api/health`, `/api/products` (paginated PostgreSQL query), and `/api/metrics` (already
+  present for a later stage). It reads `./config.env` via dotenv, but dotenv does not
+  override variables already set in the environment, so Compose values
+  (`DB_HOST=db`, `DB_PORT=5432`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`) take precedence.
+  Container command runs `node scripts/setup-database.js && npm start`; the setup script
+  creates the `products` table and seeds 12 products only when the table is empty, and its
+  catch block logs errors without failing the command — watch for this during diagnosis.
+- **Frontend runtime:** Vite 7 and React 19; multi-stage build produces static files served
+  by `nginx:alpine` on port `80`. `VITE_BACKEND_URL` is a build-time argument baked into the
+  browser bundle (`${import.meta.env.VITE_BACKEND_URL}/products`). For the local stack its
+  value must be `http://127.0.0.1:8090/api`, because the browser calls the loopback-published
+  backend port, not the Compose service name.
+- **Local endpoints:** frontend `http://127.0.0.1:8080`, backend
+  `http://127.0.0.1:8090`, database reachable only inside the Compose network through `db`.
+- **Local images:** tags match the local root `.env`:
+  - `BACKEND_IMAGE=ivops-backend:local`
+  - `FRONTEND_IMAGE=ivops-frontend:local`
+- **Local `.env`:** root `.env` (already gitignored) with `DB_USER=ivops_app`, `DB_NAME=ivops`,
+  a locally generated `DB_PASSWORD`, and the two local image tags above. Keep the password out
+  of Git, chat, logs, and `PROGRESS.md`; never run bare `docker compose config` because it
+  prints resolved secrets. Use `docker compose config --quiet` or `config --images`.
+  `.env.example` stays placeholder-only.
+- **Build commands for repeatability:**
+  - `docker build -t ivops-backend:local ./back`
+  - `docker build --build-arg VITE_BACKEND_URL=http://127.0.0.1:8090/api -t ivops-frontend:local ./front`
+- **Environment:** local macOS terminal in the repository. If Docker or Compose is
+  unavailable locally, record a blocker instead of skipping verification.
+
+## Progress checklist
+
+- [ ] D01.1 — Import starter applications into `front/` and `back/`
+- [ ] D01.2 — Review Dockerfiles and prepare private local `.env`
+- [ ] D01.3 — Build backend and frontend images locally
+- [ ] D01.4 — Run full local stack and verify frontend, health, and PostgreSQL-backed API
+- [ ] D01.5 — Practice check, close D01, hand off to D02
+
+Update this checklist and `PROGRESS.md` at the end of every session. While unfinished steps
+remain, keep the checkpoint on D01 with status `In progress` and set the next action to the
+next step ID and title.
+
+## D01.1 — Import starter applications into `front/` and `back/`
+
+**Status:** Pending
+
+**Goal:** Add the course starter applications to the monorepo layout and record their npm
+scripts and runtime requirements before changing images or starting containers.
+
+**Where:** Local terminal in the repository on `d01-local-application-stack`.
+
+- [ ] Confirm the branch and clean working tree (`git status`), and that `front/` and `back/`
+      do not exist yet.
+- [ ] Fetch the starter repository at commit `5b6d95f4907c152237e2963e43fc79c5abf07133`
+      (for example a shallow clone in a temporary directory outside the repository). Copy
+      `backend/` to `back/` and `frontend/` to `front/`, excluding `backend/coverage/`,
+      `node_modules`, build output, and starter root files.
+- [ ] Review `back/.dockerignore`, `front/.dockerignore`, `front/.gitignore`, and root
+      `.gitignore`: ensure Git ignores `node_modules/`, `dist/`, coverage output, and local
+      `.env`; keep starter `back/config.env` only as documented local defaults (no real
+      secrets) and confirm it is overridden by Compose environment variables.
+- [ ] Inspect and record the runtime contract: `back/package.json` scripts (`start`, `lint`,
+      `test`, `setup:db`), `back/server.js` port and routes, `back/scripts/setup-database.js`
+      seeding and error behavior, `front/package.json` scripts (`dev`, `build`, `lint`,
+      `test`), `VITE_BACKEND_URL` usage in frontend pages, and nginx static serving.
+- [ ] Do not edit Dockerfiles (D01.2), build images (D01.3), start containers (D01.4), or
+      touch the VPS/NGINX.
+- [ ] Update this plan, `PROGRESS.md`, show the diff, and commit after approval (suggested
+      message: `Add D01 starter applications`).
+
+**Done when:** `front/` and `back/` contain the starter sources without generated artifacts,
+the npm scripts and runtime contract are recorded, and the step is committed.
+
+## D01.2 — Review Dockerfiles and prepare private local `.env`
+
+**Status:** Pending
+
+**Goal:** Confirm both Dockerfiles match the S04 Compose contract and prepare the private
+local environment with local image tags.
+
+**Where:** Local terminal in the repository on `d01-local-application-stack`.
+
+- [ ] Check local Docker and Compose: `docker version` and `docker compose version`.
+- [ ] Review `back/Dockerfile` and `front/Dockerfile` against the contract: backend Node 22
+      Alpine, `curl` installed for the healthcheck, port `3001`, command runs
+      `setup-database.js && npm start`; frontend multi-stage build with
+      `ARG VITE_BACKEND_URL` and `nginx:alpine` on port `80`. Assess deterministic installs
+      (`npm install` versus `npm ci`) and make only justified minimal changes. Keep root
+      `docker-compose.yml` using `image:` variables without adding `build:` sections.
+- [ ] Create root `.env` from `.env.example` with `DB_USER=ivops_app`, `DB_NAME=ivops`,
+      a locally generated `DB_PASSWORD` (never printed or committed), and local tags
+      `BACKEND_IMAGE=ivops-backend:local`, `FRONTEND_IMAGE=ivops-frontend:local`. Verify
+      `git check-ignore -v .env` confirms it is ignored.
+- [ ] Validate with `docker compose config --quiet` and `docker compose config --images`;
+      confirm services `db`, `backend`, `frontend` and images `postgres:16`,
+      `ivops-backend:local`, `ivops-frontend:local`. Do not run bare `config`.
+- [ ] Update this plan, `PROGRESS.md`, show the diff, and commit after approval (include any
+      Dockerfile fix plus tracking updates; suggested message: `Review D01 Dockerfiles and
+      local environment`).
+
+**Done when:** Dockerfiles are reviewed and match the contract, the private local `.env`
+exists with local tags, `docker compose config --quiet` succeeds, and the step is committed.
+
+## D01.3 — Build backend and frontend images locally
+
+**Status:** Pending
+
+**Goal:** Build both local images under the tags referenced by the root `.env`.
+
+**Where:** Local terminal in the repository on `d01-local-application-stack`.
+
+- [ ] Build the backend: `docker build -t ivops-backend:local ./back`. Check the build log
+      and verify Node 22 and `curl` inside the image (for example
+      `docker run --rm --entrypoint sh ivops-backend:local -c 'node --version && curl --version'`).
+- [ ] Build the frontend:
+      `docker build --build-arg VITE_BACKEND_URL=http://127.0.0.1:8090/api -t ivops-frontend:local ./front`.
+      Verify the image and that the static bundle embeds the loopback API URL rather than a
+      Compose service name or `localhost:3001`.
+- [ ] Confirm `docker image ls` shows both tags, and record image IDs, sizes, and the exact
+      build commands in `PROGRESS.md`.
+- [ ] Do not start the stack yet (D01.4) and do not touch the VPS/NGINX.
+- [ ] Update this plan, `PROGRESS.md`, show the diff, and commit after approval (suggested
+      message: `Build D01 application images locally`).
+
+**Done when:** `ivops-backend:local` and `ivops-frontend:local` exist with the expected
+runtime contents, the frontend was built with the local API URL, and the step is committed.
+
+## D01.4 — Run full local stack and verify frontend, health, and database-backed API
+
+**Status:** Pending
+
+**Goal:** Start the full stack with the root Compose file and pass the technical D01 exit
+check.
+
+**Where:** Local terminal and browser on `d01-local-application-stack`.
+
+- [ ] From the repository root run `docker compose up -d`, then check `docker compose ps`
+      that `db` and `backend` are healthy and `frontend` is running. Read
+      `docker compose logs db backend frontend` for startup order, table creation/seeding
+      (12 products), and the backend listening on port `3001`.
+- [ ] Verify the health check: `curl -sS http://127.0.0.1:8090/api/health` returns
+      `{"status":"OK",...}`.
+- [ ] Verify the database-backed API:
+      `curl -sS 'http://127.0.0.1:8090/api/products?page=1&limit=12'` returns the seeded
+      products and pagination with `totalCount: 12`; optionally request one product by ID.
+- [ ] Verify the frontend in a real browser with the chrome-devtools MCP tools at
+      `http://127.0.0.1:8080`: the product grid loads data from the API, and there are no
+      console errors or failed network requests. Also confirm `curl -sSI http://127.0.0.1:8080`
+      returns `200`.
+- [ ] Record the local stack state left for D01.5 (running or stopped) and do not touch the
+      VPS/NGINX. Update this plan, `PROGRESS.md`, show the diff, and commit after approval
+      (suggested message: `Verify D01 local application stack`).
+
+**Done when:** the frontend loads locally with database-backed products, `/api/health`
+succeeds, `/api/products` returns PostgreSQL rows, evidence is recorded, and the step is
+committed.
+
+## D01.5 — Practice check, close D01, hand off to D02
+
+**Status:** Pending
+
+**Goal:** Practice startup/healthcheck diagnosis, record D01 results, update the roadmap and
+checkpoint, and close the stage.
+
+**Where:** Local terminal, browser as needed, and conversation. No VPS changes.
+
+- [ ] Practice — startup inspection: rebuild or start one service (for example
+      `docker compose up -d backend`), then use `docker compose logs` and `docker compose ps`
+      to confirm process startup and health status. Explain the difference between a running
+      container and a healthy one.
+- [ ] Practice — broken healthcheck: ask the learner to predict the effect, then introduce a
+      deliberately incorrect API healthcheck locally (for example a temporary Compose
+      override or a temporary edit of the healthcheck URL in `docker-compose.yml` to a
+      wrong path). Recreate the backend and diagnose using `docker compose ps` (`unhealthy`),
+      `docker inspect <backend-container> --format '{{json .State.Health}}'` (failing curl
+      probe output), `docker compose logs backend` (server itself is fine), and the
+      `frontend` dependency on healthy `backend`. Restore the correct healthcheck exactly,
+      recreate the backend, and confirm `healthy` plus a successful `/api/health`. Confirm
+      `git diff` on `docker-compose.yml` is clean; never commit the broken state.
+- [ ] Stop and clean the local stack as agreed with the learner (`docker compose down`;
+      decide whether to remove the local `pgdata` volume with `-v` and record the choice).
+      Do not touch the VPS or NGINX.
+- [ ] Record D01 in `PROGRESS.md` under `### D01 — Local application stack` with `Result`,
+      `Evidence` (no secrets), `Learned`, `Practice`, and `Review later`. Tick D01 in
+      `ROADMAP.md`, delete this plan file as in S04, and set the checkpoint to D02 with status
+      `Pending`, environment for a new session from the latest `main`, and next action to
+      start D02 from `ROADMAP.md`.
+- [ ] Show the diff, commit after approval (suggested message: `Complete D01 local application
+      stack`), and then merge `d01-local-application-stack` into `main` only with separate
+      approval.
+
+**Done when:** the learner diagnosed and restored the broken healthcheck, D01 notes are
+recorded without secrets, `ROADMAP.md` has D01 checked, the checkpoint points to D02, and
+the closure is committed and ready to merge with explicit approval.
