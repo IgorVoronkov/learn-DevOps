@@ -4,11 +4,11 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 ## Current checkpoint
 
-- **Stage** — [S03 Public HTTPS entry point](ROADMAP.md#s03-public-https-entry-point).
+- **Stage** — [S04 Server Compose configuration](ROADMAP.md#s04-server-compose-configuration).
 - **Status** — Pending.
-- **Environment** — Mac terminal, Yandex Cloud console, and the VPS over SSH (`devops@84.201.145.46`; the public IP is dynamic).
-- **Last verified step** — S02 is complete: Docker Engine 29.10.2 and Compose v5.8.1 are installed on the VPS; `devops` is in the `docker` group and can run containers; the Docker service is active and enabled at boot.
-- **Next action** — In the Yandex Cloud console, reserve and attach a static public IPv4 address to `learn-devops` before pointing any DNS record at the server (S03).
+- **Environment** — New session from the latest `main` after S03 is merged; VPS over SSH (`devops@84.201.145.46`; static public IPv4) with Docker, Compose, NGINX, and HTTPS configured.
+- **Last verified step** — S03 is complete: NGINX serves `ivops.ru` over HTTPS with a valid Let's Encrypt certificate, HTTP redirects to HTTPS, automatic renewal passes a dry run, and the origin presents a valid certificate directly. S04 has not started.
+- **Next action** — In a new session from the latest `main`, start S04: inspect the course application topology, prepare the application directory and private server `.env`, define the frontend, backend, and PostgreSQL services in the root `docker-compose.yml`, and validate the configuration on the VPS with `docker compose config --quiet`.
 
 ## Verified results and learning notes
 
@@ -34,11 +34,19 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 - **Practice** — The learner added `devops` to the `docker` group, reconnected over SSH, and container execution was verified.
 - **Review later** — Reading the `Client` and `Server` sections of `docker version`, Docker socket permissions, and the security trade-off of the `docker` group.
 
+### S03 — Public HTTPS entry point
+
+- **Result** — The static public IPv4 `84.201.145.46` is attached to `learn-devops`, and the project domain `ivops.ru` is registered at Beget with free Beget DNS hosting. DNS delegation at Beget is complete; `ivops.ru` and `www.ivops.ru` both resolve to `84.201.145.46` through public resolver `1.1.1.1`. Inbound TCP 80 and 443 are open in the `learn-devops` security group. NGINX 1.24.0 is installed, active, and enabled at boot; the S03 temporary marker is served from `/var/www/ivops.ru/index.html`. Certbot 2.9.0 with `python3-certbot-nginx` obtained a Let's Encrypt certificate for `ivops.ru`, deployed it to NGINX, and configured HTTP-to-HTTPS redirection. `certbot.timer` is enabled, and a simulated renewal succeeds. The S03 exit check passed from both the VPS and the Mac, including a direct origin request and certificate check.
+- **Evidence** — WHOIS shows `ivops.ru` with registrar `BEGET-RU`, Beget nameservers, `paid-till: 2027-12-22`, and state `REGISTERED, DELEGATED, UNVERIFIED`; DNS delegation is complete. `dig @1.1.1.1 +short A ivops.ru` returns `84.201.145.46`, and `www.ivops.ru` also resolves to that address. Earlier, `nc` returned `Connection refused` on ports 80 and 443 before any listener existed. Final checks: `sudo nginx -t` succeeds; NGINX is active; `sudo ss -lntp` shows listeners on both `0.0.0.0:80` and `0.0.0.0:443`; `systemctl is-enabled certbot.timer` returns `enabled`; `sudo certbot certificates` lists certificate `ivops.ru`, ECDSA key, domain `ivops.ru`, expiry `2027-03-23 01:46:52+00:00` (89 days valid); `sudo certbot renew --dry-run` reports all simulated renewals succeeded. From the Mac, `curl -sSI http://ivops.ru` returns `301 Moved Permanently` with `Location: https://ivops.ru/`; both `curl -sS https://ivops.ru` and `curl -sS --resolve ivops.ru:443:84.201.145.46 https://ivops.ru` return the marker `ivops.ru S03 temporary response`; `openssl s_client` against `84.201.145.46:443` with SNI `ivops.ru` shows subject `CN=ivops.ru`, issuer `Let's Encrypt`, validity `2026-12-23` to `2027-03-23`, and SAN `DNS:ivops.ru`. The ACME account was registered without a contact email.
+- **Learned** — A domain registrar sells the name, while DNS hosting stores records; they can be different providers. `.ru` was chosen as the cheapest option, but renewal prices matter more than first-year promotions. Since 1 September 2026, `.ru`, `.рф`, and `.su` domains require administrator identity verification through Gosuslugi (ESIA); without it DNS and the site work, but renewal, transfer, and admin changes are blocked. `autoconfig` and `autodiscover` are Beget defaults for email clients and do not affect the website. NGINX selects a `server` block using the listening port and the HTTP `Host` header; `nginx -t` validates the configuration before a graceful `reload`. HTTPS is HTTP inside TLS; a certificate binds a domain name to a public key and is signed by a trusted CA. Let's Encrypt validates control of the domain through the ACME HTTP-01 challenge, while Certbot automates the request, deployment, and scheduled renewal without exposing the private key. A request using `--resolve` bypasses DNS but still verifies the hostname and certificate chain, so it confirms the origin itself serves the valid certificate without an intermediate proxy.
+- **Practice** — The learner compared registrars and TLDs, registered `ivops.ru` at Beget, chose Beget nameservers, configured the root `A` record, and reviewed how HTTP, HTTPS/TLS, certificate validation, ACME HTTP-01, and Certbot work.
+- **Review later** — DNS delegation propagation, difference between registrar and DNS hosting, `.ru` ESIA verification, the TLS certificate chain, ACME HTTP-01 validation, automatic renewal, and the difference between a normal HTTPS check and a direct origin check with `--resolve`.
+
 ## Repository setup
 
 Created the private [IgorVoronkov/learn-DevOps](https://github.com/IgorVoronkov/learn-DevOps) repository and configured it as `origin`. Verified that `main` and `s00-hosting-selection` were pushed and that `main` is the default branch.
 
 ## Open questions and blockers
 
-- The VM currently has a dynamic public IPv4 (`84.201.145.46`); S03 requires a static public IPv4 before pointing DNS at the server. A reserved static address in Yandex Cloud remains billable when the VM is stopped.
-- No project domain or subdomain yet; needed before S03.
+- Gosuslugi identity verification for `ivops.ru` is postponed by the learner. The domain works without it, but registration operations (including renewal) are blocked until verification; the domain is paid through 2027-12-22.
+- `www.ivops.ru` resolves to `84.201.145.46` but is not served yet; optionally add it to the NGINX site and certificate later and redirect `www` to the root domain.
