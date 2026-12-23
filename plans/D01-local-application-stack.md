@@ -71,7 +71,7 @@ arguments and healthcheck behavior.
 - [x] D01.1 — Import starter applications into `front/` and `back/`
 - [x] D01.2 — Review Dockerfiles and prepare private local `.env`
 - [x] D01.3 — Build backend and frontend images locally
-- [ ] D01.4 — Run full local stack and verify frontend, health, and PostgreSQL-backed API
+- [x] D01.4 — Run full local stack and verify frontend, health, and PostgreSQL-backed API
 - [ ] D01.5 — Practice check, close D01, hand off to D02
 
 Update this checklist and `PROGRESS.md` at the end of every session. While unfinished steps
@@ -252,33 +252,73 @@ runtime contents, the frontend was built with the local API URL, and the step is
 
 ## D01.4 — Run full local stack and verify frontend, health, and database-backed API
 
-**Status:** Pending
+**Status:** Completed
 
 **Goal:** Start the full stack with the root Compose file and pass the technical D01 exit
 check.
 
 **Where:** Local terminal and browser on `d01-local-application-stack`.
 
-- [ ] From the repository root run `docker compose up -d`, then check `docker compose ps`
+- [x] From the repository root run `docker compose up -d`, then check `docker compose ps`
       that `db` and `backend` are healthy and `frontend` is running. Read
       `docker compose logs db backend frontend` for startup order, table creation/seeding
       (12 products), and the backend listening on port `3001`.
-- [ ] Verify the health check: `curl -sS http://127.0.0.1:8090/api/health` returns
+- [x] Verify the health check: `curl -sS http://127.0.0.1:8090/api/health` returns
       `{"status":"OK",...}`.
-- [ ] Verify the database-backed API:
+- [x] Verify the database-backed API:
       `curl -sS 'http://127.0.0.1:8090/api/products?page=1&limit=12'` returns the seeded
       products and pagination with `totalCount: 12`; optionally request one product by ID.
-- [ ] Verify the frontend in a real browser with the chrome-devtools MCP tools at
+- [x] Verify the frontend in a real browser with the chrome-devtools MCP tools at
       `http://127.0.0.1:8080`: the product grid loads data from the API, and there are no
       console errors or failed network requests. Also confirm `curl -sSI http://127.0.0.1:8080`
       returns `200`.
-- [ ] Record the local stack state left for D01.5 (running or stopped) and do not touch the
+- [x] Record the local stack state left for D01.5 (running or stopped) and do not touch the
       VPS/NGINX. Update this plan, `PROGRESS.md`, show the diff, and commit after approval
       (suggested message: `Verify D01 local application stack`).
 
 **Done when:** the frontend loads locally with database-backed products, `/api/health`
 succeeds, `/api/products` returns PostgreSQL rows, evidence is recorded, and the step is
 committed.
+
+**Recorded checks (D01.4):**
+
+- **Stack:** From the repository root, `docker compose up -d` pulled `postgres:16`, created
+  volume `learn-devops_pgdata` and network `learn-devops_default`, and started `db`,
+  `backend`, and `frontend`. `docker compose ps` shows `learn-devops-db-1` (`postgres:16`,
+  healthy), `learn-devops-backend-1` (`ivops-backend:local`, healthy,
+  `127.0.0.1:8090->3001/tcp`), and `learn-devops-frontend-1` (`ivops-frontend:local`,
+  running, `127.0.0.1:8080->80/tcp`).
+- **Startup logs:** `docker compose logs db backend frontend` shows PostgreSQL initialized
+  and ready, the backend created the `products` table, seeded 12 products, and started
+  `node server.js` on port 3001, and the frontend nginx started after the backend became
+  healthy. Backend `/api/health` probes from the healthcheck return `200` every 10 seconds.
+- **API checks:** `curl -sS http://127.0.0.1:8090/api/health` returned HTTP `200` with
+  `{"status":"OK","message":"Сервер работает!"}`.
+  `curl -sS 'http://127.0.0.1:8090/api/products?page=1&limit=12'` returned 12 products with
+  `pagination: {currentPage: 1, totalPages: 1, totalCount: 12, hasNext: false,
+  hasPrev: false}`; `GET /api/products/1` returned `200`; `SELECT count(*) FROM products`
+  inside `db` returned `12`.
+- **Frontend:** `curl -sSI http://127.0.0.1:8080` returned `200 OK` from `nginx/1.31.11`.
+  In the Chrome attached to the chrome-devtools MCP server, `http://127.0.0.1:8080`
+  rendered the storefront title `DevOps IT-INCUBATOR v3` and a grid of 12 product cards
+  (DJI Mini 3 Pro, Canon EOS R6, Nintendo Switch OLED, and the other seeded products).
+  Backend access logs show the browser request
+  `GET /api/products?page=1&limit=12&search= HTTP/1.1` returning `200` with
+  `Referer: http://127.0.0.1:8080/` and a Chrome user agent, and `304` after a reload.
+- **Browser console limitation:** No frontend JavaScript errors or local request failures
+  occurred. The attached Chrome could not reach external image hosts
+  (`images.unsplash.com`, `via.placeholder.com`) and reported
+  `net::ERR_INTERNET_DISCONNECTED` for them, so product images showed empty placeholders.
+  Because `front/src/components/ProductCard.jsx` assigns the fallback placeholder inside
+  `onError` without clearing the handler, each failed fallback re-triggered `onError` and
+  flooded failed placeholder requests while the tab stayed open; closing the tab stopped it.
+  The same pattern exists in `front/src/pages/ProductPage.jsx`. The console also reports one
+  non-blocking accessibility issue: the search input has no `id` or `name`. These are
+  starter-application behaviors under blocked external network, not a local stack or API
+  failure; the seed data stores external image URLs.
+- **Left for D01.5:** the local stack is left running (`learn-devops-db-1`,
+  `learn-devops-backend-1`, `learn-devops-frontend-1`) with volume `learn-devops_pgdata`.
+  The VPS and host NGINX were not touched.
 
 ## D01.5 — Practice check, close D01, hand off to D02
 
