@@ -5,10 +5,10 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 ## Current checkpoint
 
 - **Stage** — [S04 Server Compose configuration](ROADMAP.md#s04-server-compose-configuration).
-- **Status** — Pending.
-- **Environment** — New session from the latest `main` after S03 is merged; VPS over SSH (`devops@84.201.145.46`; static public IPv4) with Docker, Compose, NGINX, and HTTPS configured.
-- **Last verified step** — S03 is complete: NGINX serves `ivops.ru` over HTTPS with a valid Let's Encrypt certificate, HTTP redirects to HTTPS, automatic renewal passes a dry run, and the origin presents a valid certificate directly. S04 has not started.
-- **Next action** — In a new session from the latest `main`, start S04: inspect the course application topology, prepare the application directory and private server `.env`, define the frontend, backend, and PostgreSQL services in the root `docker-compose.yml`, and validate the configuration on the VPS with `docker compose config --quiet`.
+- **Status** — In progress.
+- **Environment** — New session from the latest `main`; VPS over SSH (`devops@84.201.145.46`; static public IPv4) with Docker, Compose, NGINX, and HTTPS configured.
+- **Last verified step** — S03 is complete: NGINX serves `ivops.ru` over HTTPS with a valid Let's Encrypt certificate, HTTP redirects to HTTPS, automatic renewal passes a dry run, and the origin presents a valid certificate directly. S04 is decomposed into separate sessions in [plans/S04-server-compose-configuration.md](plans/S04-server-compose-configuration.md); no S04 step has been completed yet.
+- **Next action** — In a new session from the latest `main`, run S04.1 from [plans/S04-server-compose-configuration.md](plans/S04-server-compose-configuration.md): define the frontend, backend, and PostgreSQL topology in the root `docker-compose.yml` with image variables, loopback upstream ports, a persistent database volume, and no real secrets in the repository.
 
 ## Verified results and learning notes
 
