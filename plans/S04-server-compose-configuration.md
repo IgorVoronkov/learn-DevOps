@@ -59,7 +59,7 @@ response from `/var/www/ivops.ru`. Do not place application files or `.env` in t
 | --- | --- | --- | --- |
 | S04.1 | Define topology and create root `docker-compose.yml` | Completed | Versioned local Compose file |
 | S04.2 | Prepare private VPS directory and `.env` | Completed | `/opt/ivops` and protected `.env` |
-| S04.3 | Install Compose file on VPS and validate | Pending | `docker compose config --quiet` passes on VPS |
+| S04.3 | Install Compose file on VPS and validate | Completed | `docker compose config --quiet` passes on VPS |
 | S04.4 | Practice check, close S04, hand off to D01 | Pending | Learning notes and updated roadmap/checkpoint |
 
 Update this table and `PROGRESS.md` at the end of every session. While unfinished steps
@@ -129,7 +129,7 @@ logs, or repository files.
 
 ## S04.3 — Install Compose file on VPS and validate
 
-**Status:** Pending
+**Status:** Completed
 
 **Goal:** Copy the versioned Compose file to the VPS and pass the S04 exit check.
 
