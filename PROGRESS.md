@@ -7,8 +7,8 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 - **Stage** — [S03 Public HTTPS entry point](ROADMAP.md#s03-public-https-entry-point).
 - **Status** — In progress.
 - **Environment** — Mac terminal, Yandex Cloud console, Beget account, and the VPS over SSH (`devops@84.201.145.46`; static public IPv4). Work is on branch `s03-public-https-entry-point` (local, not pushed yet).
-- **Last verified step** — S02 is complete: Docker Engine 29.10.2 and Compose v5.8.1 are installed on the VPS; `devops` is in the `docker` group and can run containers; the Docker service is active and enabled at boot. For S03, the public IPv4 `84.201.145.46` is reserved as static and attached to `learn-devops`; SSH works at that address and the server's outbound IPv4 matches it. The domain `ivops.ru` is registered at Beget, delegated to Beget nameservers, and its root `A` record points to `84.201.145.46` (all Beget nameservers return that address). Public resolvers still return `NXDOMAIN` while `.ru` delegation propagates. NGINX is not installed yet.
-- **Next action** — Wait until `dig @1.1.1.1 +short A ivops.ru` returns `84.201.145.46`, then install NGINX on the VPS with a temporary response and issue a Let's Encrypt certificate with Certbot.
+- **Last verified step** — S02 is complete: Docker Engine 29.10.2 and Compose v5.8.1 are installed on the VPS; `devops` is in the `docker` group and can run containers; the Docker service is active and enabled at boot. For S03, step 1 is complete: inbound TCP 80 and 443 from `0.0.0.0/0` are open in the `learn-devops` security group. From the Mac, `nc -vz -w 4 84.201.145.46 80` and `443` both return `Connection refused`, confirming packets reach Ubuntu with no listener yet; SSH still works. Public DNS for `ivops.ru` and `www.ivops.ru` returns `84.201.145.46` via `1.1.1.1`. NGINX is not installed yet.
+- **Next action** — On the VPS over SSH, install NGINX, enable it at boot, create `/var/www/ivops.ru/index.html` and the `ivops.ru` site configuration, then verify `http://ivops.ru` returns the marker from the Mac.
 
 ## Verified results and learning notes
 
@@ -36,8 +36,8 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 ### S03 — Public HTTPS entry point
 
-- **Result** — In progress. The static public IPv4 `84.201.145.46` is attached to `learn-devops`, and the project domain `ivops.ru` is registered at Beget with free Beget DNS hosting. The root `A` record points to `84.201.145.46`; NGINX and the certificate are not configured yet.
-- **Evidence** — WHOIS shows `ivops.ru` with registrar `BEGET-RU`, Beget nameservers, and `paid-till: 2027-12-22`; the state is `REGISTERED, DELEGATED, UNVERIFIED`. All Beget nameservers return `84.201.145.46` for `ivops.ru`, while `dig @1.1.1.1 +short A ivops.ru` still returned `NXDOMAIN` at the last check because public delegation is still propagating. `nginx` is not installed on the VPS.
+- **Result** — In progress. The static public IPv4 `84.201.145.46` is attached to `learn-devops`, and the project domain `ivops.ru` is registered at Beget with free Beget DNS hosting. Both `ivops.ru` and `www.ivops.ru` resolve to `84.201.145.46` through public resolver `1.1.1.1`. Inbound TCP 80 and 443 are open in the `learn-devops` security group. NGINX and the certificate are not configured yet.
+- **Evidence** — WHOIS shows `ivops.ru` with registrar `BEGET-RU`, Beget nameservers, and `paid-till: 2027-12-22`; the state is `REGISTERED, DELEGATED, UNVERIFIED`. `dig @1.1.1.1 +short A ivops.ru` and `www.ivops.ru` return `84.201.145.46`. From the Mac, `nc -vz -w 4 84.201.145.46 80` and `443` both return `Connection refused`, confirming the security group passes traffic to Ubuntu where nothing listens yet; SSH still connects. `nginx` is not installed on the VPS.
 - **Learned** — A domain registrar sells the name, while DNS hosting stores records; they can be different providers. `.ru` was chosen as the cheapest option, but renewal prices matter more than first-year promotions. Since 1 September 2026, `.ru`, `.рф`, and `.su` domains require administrator identity verification through Gosuslugi (ESIA); without it DNS and the site work, but renewal, transfer, and admin changes are blocked. `autoconfig` and `autodiscover` are Beget defaults for email clients and do not affect the website.
 - **Practice** — The learner compared registrars and TLDs, registered `ivops.ru` at Beget, chose Beget nameservers, and configured the root `A` record.
 - **Review later** — DNS delegation propagation, difference between registrar and DNS hosting, and `.ru` ESIA verification.
@@ -48,6 +48,5 @@ Created the private [IgorVoronkov/learn-DevOps](https://github.com/IgorVoronkov/
 
 ## Open questions and blockers
 
-- Public DNS delegation for `ivops.ru` is still propagating: Beget nameservers answer `84.201.145.46`, but public resolvers returned `NXDOMAIN` at the last check. Wait and recheck before Certbot.
 - Gosuslugi identity verification for `ivops.ru` is postponed by the learner. The domain works without it, but registration operations (including renewal) are blocked until verification; the domain is paid through 2027-12-22.
-- `www.ivops.ru` still resolves to the Beget parking address `87.236.19.26`; optionally point it to `84.201.145.46` later and redirect `www` to the root domain.
+- `www.ivops.ru` resolves to `84.201.145.46` but is not served yet; optionally add it to the NGINX site and certificate later and redirect `www` to the root domain.

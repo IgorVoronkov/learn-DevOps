@@ -17,7 +17,7 @@ Canonical hostname for this stage: `ivops.ru`. `www.ivops.ru` is not part of the
 
 ## Step checklist
 
-- [ ] 1. Open ports 80 and 443 in the Yandex Cloud security group
+- [x] 1. Open ports 80 and 443 in the Yandex Cloud security group
 - [ ] 2. Install NGINX and serve a temporary HTTP response
 - [ ] 3. Obtain a Let's Encrypt certificate and serve HTTPS
 - [ ] 4. Verify the S03 exit check and record stage completion
