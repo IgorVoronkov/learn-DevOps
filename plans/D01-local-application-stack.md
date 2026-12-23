@@ -68,7 +68,7 @@ arguments and healthcheck behavior.
 
 ## Progress checklist
 
-- [ ] D01.1 — Import starter applications into `front/` and `back/`
+- [x] D01.1 — Import starter applications into `front/` and `back/`
 - [ ] D01.2 — Review Dockerfiles and prepare private local `.env`
 - [ ] D01.3 — Build backend and frontend images locally
 - [ ] D01.4 — Run full local stack and verify frontend, health, and PostgreSQL-backed API
@@ -80,34 +80,85 @@ next step ID and title.
 
 ## D01.1 — Import starter applications into `front/` and `back/`
 
-**Status:** Pending
+**Status:** Completed
 
 **Goal:** Add the course starter applications to the monorepo layout and record their npm
 scripts and runtime requirements before changing images or starting containers.
 
 **Where:** Local terminal in the repository on `d01-local-application-stack`.
 
-- [ ] Confirm the branch and clean working tree (`git status`), and that `front/` and `back/`
+- [x] Confirm the branch and clean working tree (`git status`), and that `front/` and `back/`
       do not exist yet.
-- [ ] Fetch the starter repository at commit `5b6d95f4907c152237e2963e43fc79c5abf07133`
+- [x] Fetch the starter repository at commit `5b6d95f4907c152237e2963e43fc79c5abf07133`
       (for example a shallow clone in a temporary directory outside the repository). Copy
       `backend/` to `back/` and `frontend/` to `front/`, excluding `backend/coverage/`,
       `node_modules`, build output, and starter root files.
-- [ ] Review `back/.dockerignore`, `front/.dockerignore`, `front/.gitignore`, and root
+- [x] Review `back/.dockerignore`, `front/.dockerignore`, `front/.gitignore`, and root
       `.gitignore`: ensure Git ignores `node_modules/`, `dist/`, coverage output, and local
       `.env`; keep starter `back/config.env` only as documented local defaults (no real
       secrets) and confirm it is overridden by Compose environment variables.
-- [ ] Inspect and record the runtime contract: `back/package.json` scripts (`start`, `lint`,
+- [x] Inspect and record the runtime contract: `back/package.json` scripts (`start`, `lint`,
       `test`, `setup:db`), `back/server.js` port and routes, `back/scripts/setup-database.js`
       seeding and error behavior, `front/package.json` scripts (`dev`, `build`, `lint`,
       `test`), `VITE_BACKEND_URL` usage in frontend pages, and nginx static serving.
-- [ ] Do not edit Dockerfiles (D01.2), build images (D01.3), start containers (D01.4), or
+- [x] Do not edit Dockerfiles (D01.2), build images (D01.3), start containers (D01.4), or
       touch the VPS/NGINX.
-- [ ] Update this plan, `PROGRESS.md`, show the diff, and commit after approval (suggested
+- [x] Update this plan, `PROGRESS.md`, show the diff, and commit after approval (suggested
       message: `Add D01 starter applications`).
 
 **Done when:** `front/` and `back/` contain the starter sources without generated artifacts,
 the npm scripts and runtime contract are recorded, and the step is committed.
+
+**Recorded runtime contract (D01.1):**
+
+- **Source import:** Starter commit `5b6d95f4907c152237e2963e43fc79c5abf07133` copied from
+  `backend/` to `back/` and from `frontend/` to `front/`. `backend/coverage/`,
+  `node_modules`, build output, and starter root files were not imported; both per-app
+  `.dockerignore` files and `front/.gitignore` were kept.
+- **Backend scripts (`back/package.json`):** `start` runs `node server.js`; `dev` runs
+  `nodemon server.js`; `setup:db` runs `node scripts/setup-database.js`; `lint` runs
+  `eslint .`; `test` runs `jest`; `test:coverage` runs `jest --coverage`.
+- **Backend runtime (`back/server.js`, `back/routes/products.js`, `back/config.js`):**
+  Express listens on `process.env.PORT || 3001`. `GET /api/health` returns
+  `{ "status": "OK", "message": "Сервер работает!" }`. `GET /api/products` returns a
+  `products` array and `pagination` (`currentPage`, `totalPages`, `totalCount`, `hasNext`,
+  `hasPrev`) using `page=1`, `limit=12`, and optional `search`; `GET /api/products/:id`
+  returns one product or `404`; `GET /api/products/search/:query` searches by name and
+  description; `GET /api/metrics` exposes Prometheus metrics for later monitoring work.
+  The app also uses `cors`, `helmet`, `morgan`, and JSON/urlencoded body parsing.
+- **Backend configuration and database setup:** `server.js` and
+  `scripts/setup-database.js` call `dotenv.config({ path: './config.env' })`.
+  `back/config.env` contains local defaults only (`localhost`, port `5433`, database
+  `ecommerce_demo`, user and password `postgres`, app port `3001`). dotenv does not
+  override variables already present in the environment, so the S04 Compose values
+  (`DB_HOST=db`, `DB_PORT=5432`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`) take precedence in
+  containers. `GET /api/products` and `scripts/setup-database.js` use the `DB_*` variables
+  to query PostgreSQL.
+- **Database seeding behavior:** `scripts/setup-database.js` creates the `products` table
+  with `CREATE TABLE IF NOT EXISTS`, skips seeding when rows already exist, and otherwise
+  inserts 12 products. Its `catch` block logs the error without rethrowing or setting a
+  non-zero exit code, and `finally` closes the pool. The backend image command is
+  `node scripts/setup-database.js && npm start`, so a setup failure currently does not
+  stop `npm start`; this must be considered during D01.4 diagnosis.
+- **Frontend scripts (`front/package.json`):** `dev` runs `vite`; `build` runs
+  `vite build`; `preview` runs `vite preview`; `lint` runs `eslint .`; `test` runs
+  `vitest run`; `test:ui` runs `vitest`.
+- **Frontend runtime (`front/src/pages`, `front/vite.config.js`):** React 19, Vite 7,
+  React Router 7, axios, and lucide-react. `HomePage.jsx` requests
+  `${import.meta.env.VITE_BACKEND_URL}/products`; `ProductPage.jsx` requests
+  `${import.meta.env.VITE_BACKEND_URL}/products/${id}`. Vite replaces
+  `VITE_BACKEND_URL` at build time, so the browser bundle must be built with
+  `http://127.0.0.1:8090/api` for the local stack. `front/Dockerfile` accepts it as build
+  argument `VITE_BACKEND_URL`; its production stage copies `/app/dist` into
+  `nginx:alpine` at `/usr/share/nginx/html` and exposes port `80` with a static nginx
+  server (no API proxy).
+- **Backend image (observed, unchanged in D01.1):** `back/Dockerfile` uses
+  `node:22-alpine` for build and production, installs `curl` for the healthcheck, exposes
+  port `3001`, and runs `node scripts/setup-database.js && npm start`.
+- **Ignore rules:** Root `.gitignore` now ignores `.env` plus generated `node_modules/`,
+  `dist/`, and `coverage/` directories at any depth. `front/.gitignore` also covers
+  `node_modules`, `dist`, and local env files, and both `.dockerignore` files remain from
+  the starter. No generated artifacts or real secrets were imported.
 
 ## D01.2 — Review Dockerfiles and prepare private local `.env`
 
