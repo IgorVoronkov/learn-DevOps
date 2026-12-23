@@ -70,7 +70,7 @@ arguments and healthcheck behavior.
 
 - [x] D01.1 — Import starter applications into `front/` and `back/`
 - [x] D01.2 — Review Dockerfiles and prepare private local `.env`
-- [ ] D01.3 — Build backend and frontend images locally
+- [x] D01.3 — Build backend and frontend images locally
 - [ ] D01.4 — Run full local stack and verify frontend, health, and PostgreSQL-backed API
 - [ ] D01.5 — Practice check, close D01, hand off to D02
 
@@ -210,27 +210,45 @@ exists with local tags, `docker compose config --quiet` succeeds, and the step i
 
 ## D01.3 — Build backend and frontend images locally
 
-**Status:** Pending
+**Status:** Completed
 
 **Goal:** Build both local images under the tags referenced by the root `.env`.
 
 **Where:** Local terminal in the repository on `d01-local-application-stack`.
 
-- [ ] Build the backend: `docker build -t ivops-backend:local ./back`. Check the build log
+- [x] Build the backend: `docker build -t ivops-backend:local ./back`. Check the build log
       and verify Node 22 and `curl` inside the image (for example
       `docker run --rm --entrypoint sh ivops-backend:local -c 'node --version && curl --version'`).
-- [ ] Build the frontend:
+- [x] Build the frontend:
       `docker build --build-arg VITE_BACKEND_URL=http://127.0.0.1:8090/api -t ivops-frontend:local ./front`.
       Verify the image and that the static bundle embeds the loopback API URL rather than a
       Compose service name or `localhost:3001`.
-- [ ] Confirm `docker image ls` shows both tags, and record image IDs, sizes, and the exact
+- [x] Confirm `docker image ls` shows both tags, and record image IDs, sizes, and the exact
       build commands in `PROGRESS.md`.
-- [ ] Do not start the stack yet (D01.4) and do not touch the VPS/NGINX.
-- [ ] Update this plan, `PROGRESS.md`, show the diff, and commit after approval (suggested
+- [x] Do not start the stack yet (D01.4) and do not touch the VPS/NGINX.
+- [x] Update this plan, `PROGRESS.md`, show the diff, and commit after approval (suggested
       message: `Build D01 application images locally`).
 
 **Done when:** `ivops-backend:local` and `ivops-frontend:local` exist with the expected
 runtime contents, the frontend was built with the local API URL, and the step is committed.
+
+**Recorded checks (D01.3):**
+
+- **Build commands:** `docker build -t ivops-backend:local ./back` and
+  `docker build --build-arg VITE_BACKEND_URL=http://127.0.0.1:8090/api -t ivops-frontend:local ./front`
+  both completed successfully.
+- **Backend image:** `ivops-backend:local`, ID
+  `sha256:3b6d5462dd84cb7d2cf85d46e877f64d74bcc071b4929da23051692751684a8c`, size `220MB`.
+  Inside the image: Node `v22.24.0`, npm `10.9.9`, curl `8.24.0`, working directory `/app`
+  with the application source and `node_modules`; image config has `CMD ["sh","-c","node scripts/setup-database.js && npm start"]`
+  and `EXPOSE 3001`.
+- **Frontend image:** `ivops-frontend:local`, ID
+  `sha256:9e98b037ea100df4fb786d0e9d233cb89526a3e11a38b626abad768d99d939bf`, size `68.7MB`.
+  Inside the image: nginx `1.31.11`, `/usr/share/nginx/html` contains `index.html`,
+  `assets/`, `50x.html`, and `vite.svg`; the built JS bundle contains
+  `http://127.0.0.1:8090/api` and no `localhost:3001` or `http://backend` occurrences. Image
+  config has `CMD ["nginx","-g","daemon off;"]` and `EXPOSE 80`.
+- **Runtime state:** the full stack was not started; VPS and NGINX were not touched.
 
 ## D01.4 — Run full local stack and verify frontend, health, and database-backed API
 
