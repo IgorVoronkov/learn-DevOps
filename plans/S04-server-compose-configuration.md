@@ -58,7 +58,7 @@ response from `/var/www/ivops.ru`. Do not place application files or `.env` in t
 | Step | Title | Status | Main outcome |
 | --- | --- | --- | --- |
 | S04.1 | Define topology and create root `docker-compose.yml` | Completed | Versioned local Compose file |
-| S04.2 | Prepare private VPS directory and `.env` | Pending | `/opt/ivops` and protected `.env` |
+| S04.2 | Prepare private VPS directory and `.env` | Completed | `/opt/ivops` and protected `.env` |
 | S04.3 | Install Compose file on VPS and validate | Pending | `docker compose config --quiet` passes on VPS |
 | S04.4 | Practice check, close S04, hand off to D01 | Pending | Learning notes and updated roadmap/checkpoint |
 
@@ -97,7 +97,7 @@ local Compose validation succeeds when Compose is available, and the diff has be
 
 ## S04.2 — Prepare private VPS directory and `.env`
 
-**Status:** Pending
+**Status:** Completed
 
 **Goal:** Create the application directory on the server and store the private environment
 values there.
