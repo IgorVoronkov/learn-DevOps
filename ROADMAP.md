@@ -13,7 +13,7 @@ Check off a stage once its exit check passes.
 - [x] [S02 Docker on the server](#s02-docker-on-the-server)
 - [x] [S03 Public HTTPS entry point](#s03-public-https-entry-point)
 - [x] [S04 Server Compose configuration](#s04-server-compose-configuration)
-- [ ] [D01 Local application stack](#d01-local-application-stack)
+- [x] [D01 Local application stack](#d01-local-application-stack)
 - [ ] [D02 Change-aware CI checks](#d02-change-aware-ci-checks)
 - [ ] [D03 Image publishing](#d03-image-publishing)
 - [ ] [D04 Automatic deployment to the VPS](#d04-automatic-deployment-to-the-vps)
