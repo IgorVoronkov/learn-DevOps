@@ -69,7 +69,7 @@ arguments and healthcheck behavior.
 ## Progress checklist
 
 - [x] D01.1 — Import starter applications into `front/` and `back/`
-- [ ] D01.2 — Review Dockerfiles and prepare private local `.env`
+- [x] D01.2 — Review Dockerfiles and prepare private local `.env`
 - [ ] D01.3 — Build backend and frontend images locally
 - [ ] D01.4 — Run full local stack and verify frontend, health, and PostgreSQL-backed API
 - [ ] D01.5 — Practice check, close D01, hand off to D02
@@ -162,33 +162,51 @@ the npm scripts and runtime contract are recorded, and the step is committed.
 
 ## D01.2 — Review Dockerfiles and prepare private local `.env`
 
-**Status:** Pending
+**Status:** Completed
 
 **Goal:** Confirm both Dockerfiles match the S04 Compose contract and prepare the private
 local environment with local image tags.
 
 **Where:** Local terminal in the repository on `d01-local-application-stack`.
 
-- [ ] Check local Docker and Compose: `docker version` and `docker compose version`.
-- [ ] Review `back/Dockerfile` and `front/Dockerfile` against the contract: backend Node 22
+- [x] Check local Docker and Compose: `docker version` and `docker compose version`.
+- [x] Review `back/Dockerfile` and `front/Dockerfile` against the contract: backend Node 22
       Alpine, `curl` installed for the healthcheck, port `3001`, command runs
       `setup-database.js && npm start`; frontend multi-stage build with
       `ARG VITE_BACKEND_URL` and `nginx:alpine` on port `80`. Assess deterministic installs
       (`npm install` versus `npm ci`) and make only justified minimal changes. Keep root
       `docker-compose.yml` using `image:` variables without adding `build:` sections.
-- [ ] Create root `.env` from `.env.example` with `DB_USER=ivops_app`, `DB_NAME=ivops`,
+- [x] Create root `.env` from `.env.example` with `DB_USER=ivops_app`, `DB_NAME=ivops`,
       a locally generated `DB_PASSWORD` (never printed or committed), and local tags
       `BACKEND_IMAGE=ivops-backend:local`, `FRONTEND_IMAGE=ivops-frontend:local`. Verify
       `git check-ignore -v .env` confirms it is ignored.
-- [ ] Validate with `docker compose config --quiet` and `docker compose config --images`;
+- [x] Validate with `docker compose config --quiet` and `docker compose config --images`;
       confirm services `db`, `backend`, `frontend` and images `postgres:16`,
       `ivops-backend:local`, `ivops-frontend:local`. Do not run bare `config`.
-- [ ] Update this plan, `PROGRESS.md`, show the diff, and commit after approval (include any
+- [x] Update this plan, `PROGRESS.md`, show the diff, and commit after approval (include any
       Dockerfile fix plus tracking updates; suggested message: `Review D01 Dockerfiles and
       local environment`).
 
 **Done when:** Dockerfiles are reviewed and match the contract, the private local `.env`
 exists with local tags, `docker compose config --quiet` succeeds, and the step is committed.
+
+**Recorded checks (D01.2):**
+
+- **Local Docker:** Docker Desktop 4.99.0 was started from `/Applications/Docker.app`;
+  `docker version` shows Client and Server (Engine) `29.9.3` (`linux/arm64`), and
+  `docker compose version` returns `v5.7.0`.
+- **Dockerfile review:** `back/Dockerfile` matches the S04 contract (`node:22-alpine`,
+  `curl` installed, `EXPOSE 3001`, command `node scripts/setup-database.js && npm start`).
+  Its only change is `npm install` → `npm ci`, justified by the committed
+  `back/package-lock.json` (lockfileVersion 3) and matching `front/Dockerfile`;
+  `front/Dockerfile` already matches the contract (multi-stage build, `ARG VITE_BACKEND_URL`,
+  `nginx:alpine`, port `80`, `npm ci`) and was left unchanged. Root `docker-compose.yml`
+  still uses `image:` variables with no `build:` sections.
+- **Local `.env`:** root `.env` is mode `600`, contains the five agreed keys, and is ignored
+  via `.gitignore:1:.env`. The generated `DB_PASSWORD` was not printed or stored elsewhere.
+- **Compose validation:** `docker compose config --quiet` succeeded; `config --services`
+  returned `db`, `backend`, `frontend`; `config --images` returned `postgres:16`,
+  `ivops-backend:local`, `ivops-frontend:local`.
 
 ## D01.3 — Build backend and frontend images locally
 

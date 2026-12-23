@@ -5,7 +5,7 @@ WORKDIR /app
 # Копируем файлы зависимостей
 COPY package*.json ./
 # Устанавливаем зависимости
-RUN npm install
+RUN npm ci
 
 # Этап продакшена
 FROM node:22-alpine AS production
