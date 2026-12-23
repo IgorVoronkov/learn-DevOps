@@ -2,9 +2,9 @@
 
 Parent stage: [ROADMAP.md](../ROADMAP.md#s04-server-compose-configuration)
 
-This plan splits S04 into sessions. Start each step in a new session from the latest
-`main`, read [ROADMAP.md](../ROADMAP.md) and [PROGRESS.md](../PROGRESS.md), then follow the
-first step whose status is not `Completed`.
+This plan splits S04 into sessions. Start each step in a new session on the
+`s04-server-compose-configuration` branch, read [ROADMAP.md](../ROADMAP.md) and
+[PROGRESS.md](../PROGRESS.md), then follow the first step whose status is not `Completed`.
 
 ## Goal and boundaries
 
@@ -57,7 +57,7 @@ response from `/var/www/ivops.ru`. Do not place application files or `.env` in t
 
 | Step | Title | Status | Main outcome |
 | --- | --- | --- | --- |
-| S04.1 | Define topology and create root `docker-compose.yml` | Pending | Versioned local Compose file |
+| S04.1 | Define topology and create root `docker-compose.yml` | Completed | Versioned local Compose file |
 | S04.2 | Prepare private VPS directory and `.env` | Pending | `/opt/ivops` and protected `.env` |
 | S04.3 | Install Compose file on VPS and validate | Pending | `docker compose config --quiet` passes on VPS |
 | S04.4 | Practice check, close S04, hand off to D01 | Pending | Learning notes and updated roadmap/checkpoint |
@@ -68,7 +68,7 @@ next step ID and title.
 
 ## S04.1 — Define topology and create root `docker-compose.yml`
 
-**Status:** Pending
+**Status:** Completed
 
 **Goal:** Create the versioned Compose definition in the repository without changing the VPS.
 
@@ -179,14 +179,15 @@ record the stage result, and prepare the next checkpoint.
      reach PostgreSQL.
    - Explain that `depends_on` with `condition: service_healthy` controls startup order, not
      ongoing runtime availability.
-2. Ensure root `docker-compose.yml` and `.gitignore` changes are committed and available on
-   `main` through the normal approval flow. Confirm `.env` is not tracked or present in the
+2. Ensure all S04 changes, including root `docker-compose.yml`, `.env.example`, and
+   `.gitignore`, are committed in the S04 branch and merged or otherwise available on `main`
+   through the normal approval flow. Confirm `.env` is not tracked or present in the
    repository.
 3. Record S04 in `PROGRESS.md` under a new `### S04 — Server Compose configuration` heading
    with `Result`, `Evidence` (no secrets), `Learned`, `Practice`, and `Review later`. Tick S04
    in `ROADMAP.md`.
-4. Set the checkpoint to D01 with status `Pending`, environment from the latest `main`, and
-   next action to start D01 in a new session.
+4. Set the checkpoint to D01 with status `Pending`, environment from the latest `main` after
+   S04 is merged, and next action to start D01 in a new session.
 5. Mark S04.4 and S04 as complete in the tracker.
 
 **Done when:** The learner has explained both mechanisms, S04 notes are recorded without

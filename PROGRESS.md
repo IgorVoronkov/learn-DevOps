@@ -6,9 +6,9 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 - **Stage** — [S04 Server Compose configuration](ROADMAP.md#s04-server-compose-configuration).
 - **Status** — In progress.
-- **Environment** — New session from the latest `main`; VPS over SSH (`devops@84.201.145.46`; static public IPv4) with Docker, Compose, NGINX, and HTTPS configured.
-- **Last verified step** — S03 is complete: NGINX serves `ivops.ru` over HTTPS with a valid Let's Encrypt certificate, HTTP redirects to HTTPS, automatic renewal passes a dry run, and the origin presents a valid certificate directly. S04 is decomposed into separate sessions in [plans/S04-server-compose-configuration.md](plans/S04-server-compose-configuration.md); no S04 step has been completed yet.
-- **Next action** — In a new session from the latest `main`, run S04.1 from [plans/S04-server-compose-configuration.md](plans/S04-server-compose-configuration.md): define the frontend, backend, and PostgreSQL topology in the root `docker-compose.yml` with image variables, loopback upstream ports, a persistent database volume, and no real secrets in the repository.
+- **Environment** — New session on the `s04-server-compose-configuration` branch; VPS over SSH (`devops@84.201.145.46`; static public IPv4) with Docker, Compose, NGINX, and HTTPS configured.
+- **Last verified step** — S04.1 is complete: the root `docker-compose.yml` defines `db`, `backend`, and `frontend` with image variables, loopback port bindings, health checks, and a named `pgdata` volume, and root `.env` is ignored by Git. `.env.example` documents the five required keys with placeholder values and no secrets. Local `docker compose config --quiet` succeeds with dummy environment values. S04.2–S04.4 remain pending in [plans/S04-server-compose-configuration.md](plans/S04-server-compose-configuration.md).
+- **Next action** — Start a new session on the `s04-server-compose-configuration` branch and run S04.2 from [plans/S04-server-compose-configuration.md](plans/S04-server-compose-configuration.md) on the VPS: verify `/opt/ivops` and the reserved ports, create `/opt/ivops` as `devops:devops` with mode `750`, and write the private `/opt/ivops/.env` with mode `600` and the five agreed keys without revealing the password.
 
 ## Verified results and learning notes
 
