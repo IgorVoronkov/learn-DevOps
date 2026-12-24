@@ -1,0 +1,36 @@
+name: Lint and tests
+
+on:
+  workflow_call:
+    inputs:
+      service:
+        description: Service directory relative to the repository root
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ${{ inputs.service }}/package-lock.json
+
+      - name: Install dependencies
+        working-directory: ${{ inputs.service }}
+        run: npm ci
+
+      - name: Lint
+        working-directory: ${{ inputs.service }}
+        run: npm run lint
+
+      - name: Test
+        working-directory: ${{ inputs.service }}
+        run: npm test

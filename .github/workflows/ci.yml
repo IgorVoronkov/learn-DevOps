@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    outputs:
+      front: ${{ steps.filter.outputs.front }}
+      back: ${{ steps.filter.outputs.back }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          base: ${{ github.ref }}
+          filters: |
+            front:
+              - 'front/**'
+            back:
+              - 'back/**'
+
+  front:
+    name: Frontend
+    needs: changes
+    if: needs.changes.outputs.front == 'true'
+    uses: ./.github/workflows/checks.yml
+    with:
+      service: front
+
+  back:
+    name: Backend
+    needs: changes
+    if: needs.changes.outputs.back == 'true'
+    uses: ./.github/workflows/checks.yml
+    with:
+      service: back
