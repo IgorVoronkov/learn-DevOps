@@ -7,8 +7,9 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 - **Stage** — [D02 Change-aware CI checks](ROADMAP.md#d02-change-aware-ci-checks).
 - **Status** — In progress.
 - **Environment** — Local branch `d02-change-aware-ci-checks` and GitHub Actions.
-- **Last verified step** — Created the D02 working branch from local `main` at `8de2172` (D01 merge, PR #5). D02.1 is still open.
-- **Next action** — [D02.1](stages/D02.md#d021--starting-state) — In the local terminal, check the working tree and compare `main` with a freshly fetched `origin/main`.
+- **Last verified step** — D02.1. The clean local branch `d02-change-aware-ci-checks` was two documentation commits ahead of the D01 merge at `8de2172`. Local `main` and freshly fetched `origin/main` matched. GitHub Actions access and the active [Protect main](https://github.com/IgorVoronkov/learn-DevOps/settings/rules/30417792) rules were verified. A PR is required with zero approvals, no bypass and three required checks (`Detect changes`, `Frontend`, `Backend`).
+- **D02.2 preparation** — The learner reported Node.js `v26.12.0`. Both Dockerfiles use `node:22-alpine`. Homebrew precedes the nvm directory in `PATH` even after `nvm use 22`. In the local terminal, `nvm use 22` followed by `export PATH="$NVM_BIN:$PATH"` selected Node.js `v22.14.0` and npm `10.9.2` for that shell.
+- **Next action** — [D02.2](stages/D02.md#d022--local-baseline) — In the local terminal, select Node.js 22 as above, verify `node -v` and run `npm ci` in `front/` before lint and tests.
 - **Session handoff** — Complete one [D02 step](stages/D02.md#step-checklist) per session unless the learner asks to continue.
 
 ## Verified results and learning notes
@@ -58,6 +59,13 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 - **Learned** — A container is `running` when its main process is alive and `healthy` when Docker's healthcheck command succeeds repeatedly; an unhealthy container stays running and is not restarted automatically. The backend healthcheck runs inside its container, so `localhost:3001` reaches its own Express server, and `curl -f` fails on HTTP error responses such as `404`. Compose `depends_on` with `condition: service_healthy` gates startup of dependents; an already running dependent is not stopped merely because its dependency becomes unhealthy. Vite bakes `VITE_BACKEND_URL` into the browser bundle at build time, so the browser calls the host-published `127.0.0.1:8090` endpoint rather than the Compose service name. `docker compose down` keeps named volumes; `-v` would delete the local database volume.
 - **Practice** — Reproduced the broken-healthcheck scenario locally, compared container status, health inspection output, backend logs, and dependent startup behavior, then restored the exact healthcheck and verified the clean diff and healthy API.
 - **Review later** — The starter `onError` image fallback loop in `front/src/components/ProductCard.jsx` and `front/src/pages/ProductPage.jsx` remains unchanged when external image hosts are unreachable; guard it if local/offline image rendering matters. Also revisit running versus healthy states and Compose startup dependency semantics.
+
+### D02 — Change-aware CI checks
+
+- **Result** — D02.1 passed. The existing local branch is based on the latest `main` and the account has push access.
+- **Evidence** — `origin` points to `IgorVoronkov/learn-DevOps`. After `git fetch origin main`, `git rev-list --left-right --count main...origin/main` returned `0 0` and the comparison of `origin/main...HEAD` returned `0 2`. The [D01 merge](https://github.com/IgorVoronkov/learn-DevOps/pull/5) is the common base. GitHub also blocks branch deletion and non-fast-forward updates to `main`.
+- **Learned** — Fetch updates remote-tracking references. The two counts show commits unique to the left and right sides of the comparison.
+- **Review later** — [PR #6](https://github.com/IgorVoronkov/learn-DevOps/pull/6) closed without merging. Both [first run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51571096197) and [second run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51582682557) passed detection and skipped both applications. Revisit this workflow-only case in D02.4.
 
 ## Repository setup
 
