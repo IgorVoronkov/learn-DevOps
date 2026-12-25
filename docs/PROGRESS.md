@@ -7,9 +7,9 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 - **Stage** — [D02 Change-aware CI checks](ROADMAP.md#d02-change-aware-ci-checks).
 - **Status** — In progress.
 - **Environment** — Local branch `d02-change-aware-ci-checks` and GitHub Actions.
-- **Last verified step** — D02.1. The clean local branch `d02-change-aware-ci-checks` was two documentation commits ahead of the D01 merge at `8de2172`. Local `main` and freshly fetched `origin/main` matched. GitHub Actions access and the active [Protect main](https://github.com/IgorVoronkov/learn-DevOps/settings/rules/30417792) rules were verified. A PR is required with zero approvals, no bypass and three required checks (`Detect changes`, `Frontend`, `Backend`).
+- **Last verified step** — D02.2. The learner ran `npm ci`, `npm run lint` and `npm run test` successfully in both `front/` and `back/`.
 - **D02.2 preparation** — The learner reported Node.js `v26.12.0`. Both Dockerfiles use `node:22-alpine`. Homebrew precedes the nvm directory in `PATH` even after `nvm use 22`. In the local terminal, `nvm use 22` followed by `export PATH="$NVM_BIN:$PATH"` selected Node.js `v22.14.0` and npm `10.9.2` for that shell.
-- **Next action** — [D02.2](stages/D02.md#d022--local-baseline) — In the local terminal, select Node.js 22 as above, verify `node -v` and run `npm ci` in `front/` before lint and tests.
+- **Next action** — [D02.3](stages/D02.md#d023--reusable-checks) — In the local repository, create `.github/workflows/checks.yaml` with a `workflow_call` trigger and a required string input named `context`.
 - **Session handoff** — Complete one [D02 step](stages/D02.md#step-checklist) per session unless the learner asks to continue.
 
 ## Verified results and learning notes
@@ -62,7 +62,9 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 ### D02 — Change-aware CI checks
 
-- **Result** — D02.1 passed. The existing local branch is based on the latest `main` and the account has push access.
+- **Result** — D02.1 and D02.2 passed. The local branch is based on the latest `main`, the account has push access and both applications passed local checks.
+- **GitHub** — Actions access and [Protect main](https://github.com/IgorVoronkov/learn-DevOps/settings/rules/30417792) were verified. A PR is required with zero approvals, no bypass and three required checks (`Detect changes`, `Frontend`, `Backend`).
+- **Practice** — The learner reported successful dependency installation, lint and tests in both directories. The frontend uses Vitest and the backend uses Jest.
 - **Evidence** — `origin` points to `IgorVoronkov/learn-DevOps`. After `git fetch origin main`, `git rev-list --left-right --count main...origin/main` returned `0 0` and the comparison of `origin/main...HEAD` returned `0 2`. The [D01 merge](https://github.com/IgorVoronkov/learn-DevOps/pull/5) is the common base. GitHub also blocks branch deletion and non-fast-forward updates to `main`.
 - **Learned** — Fetch updates remote-tracking references. The two counts show commits unique to the left and right sides of the comparison.
 - **Review later** — [PR #6](https://github.com/IgorVoronkov/learn-DevOps/pull/6) closed without merging. Both [first run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51571096197) and [second run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51582682557) passed detection and skipped both applications. Revisit this workflow-only case in D02.4.
