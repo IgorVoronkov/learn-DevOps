@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-24.04
+    outputs:
+      frontend: ${{ steps.detect.outputs.frontend }}
+      backend: ${{ steps.detect.outputs.backend }}
+    steps:
+      - name: Check out PR history
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Detect affected applications
+        id: detect
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          detect_changes() {
+            local output="$1"
+            local directory="$2"
+            local changed
+            local status
+
+            if git diff --quiet --no-renames "$BASE_SHA...$HEAD_SHA" -- "$directory/" .github/workflows/; then
+              changed=false
+            else
+              status=$?
+              if [[ "$status" != 1 ]]; then
+                return "$status"
+              fi
+              changed=true
+            fi
+
+            echo "$output=$changed" >> "$GITHUB_OUTPUT"
+          }
+
+          detect_changes frontend front
+          detect_changes backend back
+
+  frontend:
+    name: Frontend
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    uses: ./.github/workflows/checks.yaml
+    with:
+      context: front
+
+  backend:
+    name: Backend
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    uses: ./.github/workflows/checks.yaml
+    with:
+      context: back
+
+  ci_result:
+    name: CI result
+    needs: [changes, frontend, backend]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Verify required checks
+        shell: bash
+        env:
+          DETECTION: ${{ needs.changes.result }}
+          FRONTEND_CHANGED: ${{ needs.changes.outputs.frontend }}
+          BACKEND_CHANGED: ${{ needs.changes.outputs.backend }}
+          FRONTEND_RESULT: ${{ needs.frontend.result }}
+          BACKEND_RESULT: ${{ needs.backend.result }}
+        run: |
+          if [[ "$DETECTION" != success ]]; then
+            echo "::error::Change detection finished with $DETECTION"
+            exit 1
+          fi
+
+          check_application() {
+            local app="$1"
+            local changed="$2"
+            local result="$3"
+            echo "$app: changed=$changed, result=$result"
+
+            case "$changed:$result" in
+              true:success|false:skipped) return 0 ;;
+              *)
+                echo "::error::Unexpected change flag or check result for $app"
+                return 1
+                ;;
+            esac
+          }
+
+          check_application Frontend "$FRONTEND_CHANGED" "$FRONTEND_RESULT"
+          check_application Backend "$BACKEND_CHANGED" "$BACKEND_RESULT"
