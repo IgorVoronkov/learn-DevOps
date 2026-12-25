@@ -4,13 +4,11 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 ## Current checkpoint
 
-- **Stage** — [D02 Change-aware CI checks](ROADMAP.md#d02-change-aware-ci-checks).
-- **Status** — In progress.
-- **Environment** — Local branch `d02-change-aware-ci-checks` and GitHub Actions.
-- **Last verified step** — D02.5. [Draft PR #7](https://github.com/IgorVoronkov/learn-DevOps/pull/7) passed the sole required check, `CI result`, after restoring the test in `4c19d05`.
-- **D02.2 preparation** — The learner reported Node.js `v26.12.0`. Both Dockerfiles use `node:22-alpine`. Homebrew precedes the nvm directory in `PATH` even after `nvm use 22`. In the local terminal, `nvm use 22` followed by `export PATH="$NVM_BIN:$PATH"` selected Node.js `v22.14.0` and npm `10.9.2` for that shell.
-- **Next action** — [D02.6](stages/D02.md#d026--pr-scenarios) — On GitHub, review PR #7 and merge the workflow setup into `main` before starting the frontend-only draft from the updated base.
-- **Session handoff** — Complete one [D02 step](stages/D02.md#step-checklist) per session unless the learner asks to continue.
+- **Stage** — [D03 Image publishing](ROADMAP.md#d03-image-publishing).
+- **Status** — Pending.
+- **Environment** — Local branch `main`.
+- **Last verified step** — D02.7 and the D02 exit check passed. The local header test matched the [PR #7 failure](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51726952569/job/159906802687) and passed after restoration.
+- **Next action** — In a new session, inspect `front/Dockerfile` and `back/Dockerfile` in the local repository to identify the build inputs for Docker Hub publishing.
 
 ## Verified results and learning notes
 
@@ -62,9 +60,22 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 ### D02 — Change-aware CI checks
 
-- **Result** — D02.1 through D02.5 passed. The [Protect main ruleset](https://github.com/IgorVoronkov/learn-DevOps/settings/rules/30417792) now requires only `CI result` from GitHub Actions.
+- **D02.6 cleanup** — Closed [PR #8](https://github.com/IgorVoronkov/learn-DevOps/pull/8), [PR #9](https://github.com/IgorVoronkov/learn-DevOps/pull/9) and [PR #10](https://github.com/IgorVoronkov/learn-DevOps/pull/10) without merging after verifying all four scenarios. GitHub reported `closed` and `merged_at: null` for each.
+- **D02.6 evidence** — Branch `d02-readme-only` started from `main` at `e0ea2b1`. PR #10 added only the root `README.md`. Detection passed and the required [CI result](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51732205970/job/159923677653) passed with `changed=false, result=skipped` for both applications.
+- **D02.6 learning** — A documentation-only PR still triggers the workflow. The final job accepts both skips because neither application changed.
+- **D02.6 evidence** — [PR #9](https://github.com/IgorVoronkov/learn-DevOps/pull/9) passed [CI](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51730913827) at `771a9aa` with only the backend affected.
+- **D02.6 evidence** — Branch `d02-backend-only` started from `main` at `e0ea2b1`. PR #9 added a whitespace-only search query assertion in `back/tests/utils.test.js` only. Backend passed install, lint (9 warnings, 0 errors) and all 23 tests. The required [CI result](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51730913827/job/159919640375) passed with `Frontend: changed=false, result=skipped` and `Backend: changed=true, result=success`.
+- **D02.6 evidence** — [PR #8](https://github.com/IgorVoronkov/learn-DevOps/pull/8) passed [CI](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51729534946) at `c024f56` with both applications affected.
+- **D02.6 evidence** — The second push to PR #8 added a pagination limit assertion in `back/tests/utils.test.js`. The full diff also included `front/index.html`. Both jobs passed install, lint and tests (2 frontend, 23 backend). Backend lint reported nine `no-console` warnings. [CI result](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51729534946/job/159915300781) passed with `changed=true, result=success` for both applications.
+- **D02.6 learning** — A push triggers a fresh comparison of the PR head with its common ancestor on `main`. The frontend change from the first commit still counts.
+- **D02.6 evidence** — Branch `d02-frontend-only` started from `main` at `e0ea2b1`. PR #8 changed only the page title in `front/index.html`. Local lint and two tests passed. [CI result](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51728387517/job/159911581445) reported `Frontend: changed=true, result=success` and `Backend: changed=false, result=skipped`. Detection and frontend install, lint and tests passed. The sole required check passed.
+- **D02.5 merge** — [PR #7](https://github.com/IgorVoronkov/learn-DevOps/pull/7) passed [CI](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51727892540) and merged as `e0ea2b1`. Local `main` fast-forwarded to that commit.
+- **Result** — D02 completed. All four PR scenarios matched the plan. The active [Protect main ruleset](https://github.com/IgorVoronkov/learn-DevOps/settings/rules/30417792) requires a PR with no bypass and only `CI result` from GitHub Actions. The required check failed on the deliberate error and passed after the fix.
+- **D02.7 practice** — With assistance, reproduced the PR #7 failure locally on `main`. The Header logo and search field test failed at `Header.test.jsx:7:19`. The query expected `🛍️ IT-INCUBATOR CI` and the rendered DOM showed `🛍️ IT-INCUBATOR`. Both runs reported one failed and one passed test. Restored the original file, verified an empty Git diff and reran `npm run test` in `front/` with both tests passing.
+- **Learned** — `getByText` throws when the text is missing. Execution stops before the search field assertion. The [CI result log](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51726952569/job/159906905340) shows how the frontend failure propagated to the required check.
+- **D02.2 preparation** — The learner reported Node.js `v26.12.0`. Both Dockerfiles use `node:22-alpine`. Homebrew precedes the nvm directory in `PATH` even after `nvm use 22`. In the local terminal, `nvm use 22` followed by `export PATH="$NVM_BIN:$PATH"` selected Node.js `v22.14.0` and npm `10.9.2` for that shell.
 - **D02.5 evidence** — The [initial run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51726797757) showed both flags true and both calls running install, lint and tests with contexts `front` and `back`. Local Bash checks matched expectations for 1,024 combinations of flags and job results, including failed detection and unexpected skips.
-- **D02.5 evidence** — The [failing run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51726952569) recorded the intentional `Header.test.jsx:7` failure for D02.7. Backend passed. After reverting `d68f2ec`, the [restored run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51727081604) passed. `gh pr checks 7 --required` reported only `CI result`, first failing and then passing. The PR remains a draft.
+- **D02.5 evidence** — The [failing run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51726952569) recorded the intentional `Header.test.jsx:7` failure for D02.7. Backend passed. After reverting `d68f2ec`, the [restored run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51727081604) passed. `gh pr checks 7 --required` reported only `CI result`, first failing and then passing. The PR subsequently merged.
 - **D02.5 learning** — Both callers depend on `changes` and can run in parallel. The final job waits for all three dependencies. `always()` lets it evaluate failures and skips. The Bash step requires successful detection and accepts only `true:success` or `false:skipped` for each application.
 - **D02.4 evidence** — Parsed the YAML and ran the embedded Bash step against a temporary Git repository. The frontend and backend flags were true/false for frontend only, false/true for backend only, true/true for consecutive frontend and backend commits, and false/false for README only. A cross-directory move and a workflow-only change each set both flags. An invalid revision failed the step. The current branch comparison against `origin/main` set both flags because it includes `checks.yaml`.
 - **D02.4 learning** — The three-dot diff starts at the common ancestor and ends at the PR head. Each directory check also includes `.github/workflows/`. Git returns 1 for differences and a higher code for errors. The step writes string flags to `GITHUB_OUTPUT` and the job exposes them to callers.
