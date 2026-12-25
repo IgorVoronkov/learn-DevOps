@@ -7,9 +7,9 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 - **Stage** — [D02 Change-aware CI checks](ROADMAP.md#d02-change-aware-ci-checks).
 - **Status** — In progress.
 - **Environment** — Local branch `d02-change-aware-ci-checks` and GitHub Actions.
-- **Last verified step** — D02.2. The learner ran `npm ci`, `npm run lint` and `npm run test` successfully in both `front/` and `back/`.
+- **Last verified step** — D02.3. Created `.github/workflows/checks.yaml` and verified both input values locally. Confirm the working directories in the D02.5 Actions logs.
 - **D02.2 preparation** — The learner reported Node.js `v26.12.0`. Both Dockerfiles use `node:22-alpine`. Homebrew precedes the nvm directory in `PATH` even after `nvm use 22`. In the local terminal, `nvm use 22` followed by `export PATH="$NVM_BIN:$PATH"` selected Node.js `v22.14.0` and npm `10.9.2` for that shell.
-- **Next action** — [D02.3](stages/D02.md#d023--reusable-checks) — In the local repository, create `.github/workflows/checks.yaml` with a `workflow_call` trigger and a required string input named `context`.
+- **Next action** — [D02.4](stages/D02.md#d024--change-detection) — In the local repository, create `.github/workflows/ci.yml` with a `pull_request` trigger targeting `main` and a job that detects changes across the full PR diff.
 - **Session handoff** — Complete one [D02 step](stages/D02.md#step-checklist) per session unless the learner asks to continue.
 
 ## Verified results and learning notes
@@ -62,7 +62,9 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 ### D02 — Change-aware CI checks
 
-- **Result** — D02.1 and D02.2 passed. The local branch is based on the latest `main`, the account has push access and both applications passed local checks.
+- **Result** — D02.1 through D02.3 passed. The local branch is based on the latest `main`, the account has push access and both applications passed local checks. The reusable workflow runs the same commands with Node.js 22.
+- **D02.3 evidence** — A local YAML check verified the required string input and all three command directories. Resolving `front` and `back` against their tracked lockfiles and package scripts yielded `eslint .` for both and `vitest run` or `jest` respectively.
+- **D02.3 learning** — A caller passes the application directory through `workflow_call`. Each shell step uses `inputs.context` to select the package and its lockfile.
 - **GitHub** — Actions access and [Protect main](https://github.com/IgorVoronkov/learn-DevOps/settings/rules/30417792) were verified. A PR is required with zero approvals, no bypass and three required checks (`Detect changes`, `Frontend`, `Backend`).
 - **Practice** — The learner reported successful dependency installation, lint and tests in both directories. The frontend uses Vitest and the backend uses Jest.
 - **Evidence** — `origin` points to `IgorVoronkov/learn-DevOps`. After `git fetch origin main`, `git rev-list --left-right --count main...origin/main` returned `0 0` and the comparison of `origin/main...HEAD` returned `0 2`. The [D01 merge](https://github.com/IgorVoronkov/learn-DevOps/pull/5) is the common base. GitHub also blocks branch deletion and non-fast-forward updates to `main`.
