@@ -48,3 +48,57 @@ jobs:
 
           detect_changes frontend front
           detect_changes backend back
+
+  frontend:
+    name: Frontend
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    uses: ./.github/workflows/checks.yaml
+    with:
+      context: front
+
+  backend:
+    name: Backend
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    uses: ./.github/workflows/checks.yaml
+    with:
+      context: back
+
+  ci_result:
+    name: CI result
+    needs: [changes, frontend, backend]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Verify required checks
+        shell: bash
+        env:
+          DETECTION: ${{ needs.changes.result }}
+          FRONTEND_CHANGED: ${{ needs.changes.outputs.frontend }}
+          BACKEND_CHANGED: ${{ needs.changes.outputs.backend }}
+          FRONTEND_RESULT: ${{ needs.frontend.result }}
+          BACKEND_RESULT: ${{ needs.backend.result }}
+        run: |
+          if [[ "$DETECTION" != success ]]; then
+            echo "::error::Change detection finished with $DETECTION"
+            exit 1
+          fi
+
+          check_application() {
+            local app="$1"
+            local changed="$2"
+            local result="$3"
+            echo "$app: changed=$changed, result=$result"
+
+            case "$changed:$result" in
+              true:success|false:skipped) return 0 ;;
+              *)
+                echo "::error::Unexpected change flag or check result for $app"
+                return 1
+                ;;
+            esac
+          }
+
+          check_application Frontend "$FRONTEND_CHANGED" "$FRONTEND_RESULT"
+          check_application Backend "$BACKEND_CHANGED" "$BACKEND_RESULT"
