@@ -5,10 +5,11 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 ## Current checkpoint
 
 - **Stage** — [D02 Change-aware CI checks](ROADMAP.md#d02-change-aware-ci-checks).
-- **Status** — Pending.
-- **Environment** — New session from the latest `main` after merging `d01-local-application-stack`; local repository with Docker and Compose and the imported `front/` and `back/` applications; the VPS remains prepared from S04 and is not changed in D02.
-- **Last verified step** — D01 is complete and ready to merge. Starter applications are in `front/` and `back/`, both local images build, the root Compose stack served the frontend, healthy API, and PostgreSQL-backed catalog, and D01.5 diagnosed a deliberately broken healthcheck, restored it, and stopped the local stack while keeping the `learn-devops_pgdata` volume. The VPS and host NGINX were not changed in D01.
-- **Next action** — Start D02 from [ROADMAP.md](ROADMAP.md#d02-change-aware-ci-checks): verify lint and test commands for both applications locally, confirm the GitHub repository and Actions setup, add a reusable lint/test workflow, and detect changes in `front/` and `back/` independently.
+- **Status** — In progress.
+- **Environment** — Local branch `d02-change-aware-ci-checks` and GitHub Actions.
+- **Last verified step** — Created the D02 working branch from local `main` at `8de2172` (D01 merge, PR #5). D02.1 is still open.
+- **Next action** — [D02.1](docs/stages/D02.md#d021--starting-state) — In the local terminal, check the working tree and compare `main` with a freshly fetched `origin/main`.
+- **Session handoff** — Complete one [D02 step](docs/stages/D02.md#step-checklist) per session unless the learner asks to continue.
 
 ## Verified results and learning notes
 

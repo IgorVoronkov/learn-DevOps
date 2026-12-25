@@ -75,9 +75,8 @@ Check off a stage once its exit check passes.
 ### D02 Change-aware CI checks
 
 - **Start with** a working local stack and permission to push the project to GitHub.
-- **Steps** — Verify lint and test commands for both applications locally. Create or connect the GitHub repository if needed, verify `origin`, push `main`, and confirm GitHub Actions is enabled. Add a reusable workflow for lint and tests. On pushes to `main`, detect changes in the actual `front/` and `back/` paths and run checks for each affected service. Represent the two services independently so a single push can affect both.
-- **Practice** — Predict which jobs run for a frontend-only change, a two-service change, and a Markdown-only change. Compare the predictions with Actions results. Diagnose a deliberately failing test locally using the same command as CI, then find the equivalent failure in a sample Actions log.
-- **Done when** — A frontend-only push checks only `front/`, a backend-only push checks only `back/`, a push touching both checks both, and a documentation-only push skips application checks.
+- **Plan** — [D02 steps, practice and exit check](docs/stages/D02.md).
+- **Goal** — Check affected applications on PRs into `main`, including drafts, and require `CI result` before merging.
 
 ### D03 Image publishing
 
