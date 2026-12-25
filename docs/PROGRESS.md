@@ -7,9 +7,9 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 - **Stage** — [D02 Change-aware CI checks](ROADMAP.md#d02-change-aware-ci-checks).
 - **Status** — In progress.
 - **Environment** — Local branch `d02-change-aware-ci-checks` and GitHub Actions.
-- **Last verified step** — D02.3. Created `.github/workflows/checks.yaml` and verified both input values locally. Confirm the working directories in the D02.5 Actions logs.
+- **Last verified step** — D02.4. Verified the `changes` job in `.github/workflows/ci.yml` locally. Confirm the flags and working directories in the D02.5 Actions logs.
 - **D02.2 preparation** — The learner reported Node.js `v26.12.0`. Both Dockerfiles use `node:22-alpine`. Homebrew precedes the nvm directory in `PATH` even after `nvm use 22`. In the local terminal, `nvm use 22` followed by `export PATH="$NVM_BIN:$PATH"` selected Node.js `v22.14.0` and npm `10.9.2` for that shell.
-- **Next action** — [D02.4](stages/D02.md#d024--change-detection) — In the local repository, create `.github/workflows/ci.yml` with a `pull_request` trigger targeting `main` and a job that detects changes across the full PR diff.
+- **Next action** — [D02.5](stages/D02.md#d025--required-check) — In the local repository, add independent calls to `checks.yaml` in `ci.yml` using the `changes` job outputs, then add the `CI result` job.
 - **Session handoff** — Complete one [D02 step](stages/D02.md#step-checklist) per session unless the learner asks to continue.
 
 ## Verified results and learning notes
@@ -62,14 +62,16 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 ### D02 — Change-aware CI checks
 
-- **Result** — D02.1 through D02.3 passed. The local branch is based on the latest `main`, the account has push access and both applications passed local checks. The reusable workflow runs the same commands with Node.js 22.
+- **Result** — D02.1 through D02.4 passed locally. The account has push access and both applications passed local checks. The reusable workflow runs the same commands with Node.js 22. The CI workflow detects changes on PRs into `main`.
+- **D02.4 evidence** — Parsed the YAML and ran the embedded Bash step against a temporary Git repository. The frontend and backend flags were true/false for frontend only, false/true for backend only, true/true for consecutive frontend and backend commits, and false/false for README only. A cross-directory move and a workflow-only change each set both flags. An invalid revision failed the step. The current branch comparison against `origin/main` set both flags because it includes `checks.yaml`.
+- **D02.4 learning** — The three-dot diff starts at the common ancestor and ends at the PR head. Each directory check also includes `.github/workflows/`. Git returns 1 for differences and a higher code for errors. The step writes string flags to `GITHUB_OUTPUT` and the job exposes them to callers.
 - **D02.3 evidence** — A local YAML check verified the required string input and all three command directories. Resolving `front` and `back` against their tracked lockfiles and package scripts yielded `eslint .` for both and `vitest run` or `jest` respectively.
 - **D02.3 learning** — A caller passes the application directory through `workflow_call`. Each shell step uses `inputs.context` to select the package and its lockfile.
 - **GitHub** — Actions access and [Protect main](https://github.com/IgorVoronkov/learn-DevOps/settings/rules/30417792) were verified. A PR is required with zero approvals, no bypass and three required checks (`Detect changes`, `Frontend`, `Backend`).
 - **Practice** — The learner reported successful dependency installation, lint and tests in both directories. The frontend uses Vitest and the backend uses Jest.
 - **Evidence** — `origin` points to `IgorVoronkov/learn-DevOps`. After `git fetch origin main`, `git rev-list --left-right --count main...origin/main` returned `0 0` and the comparison of `origin/main...HEAD` returned `0 2`. The [D01 merge](https://github.com/IgorVoronkov/learn-DevOps/pull/5) is the common base. GitHub also blocks branch deletion and non-fast-forward updates to `main`.
 - **Learned** — Fetch updates remote-tracking references. The two counts show commits unique to the left and right sides of the comparison.
-- **Review later** — [PR #6](https://github.com/IgorVoronkov/learn-DevOps/pull/6) closed without merging. Both [first run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51571096197) and [second run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51582682557) passed detection and skipped both applications. Revisit this workflow-only case in D02.4.
+- **Review later** — [PR #6](https://github.com/IgorVoronkov/learn-DevOps/pull/6) closed without merging. Both [first run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51571096197) and [second run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51582682557) passed detection and skipped both applications. Verify the new shared workflow rule in D02.5.
 
 ## Repository setup
 

@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-24.04
+    outputs:
+      frontend: ${{ steps.detect.outputs.frontend }}
+      backend: ${{ steps.detect.outputs.backend }}
+    steps:
+      - name: Check out PR history
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Detect affected applications
+        id: detect
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          detect_changes() {
+            local output="$1"
+            local directory="$2"
+            local changed
+            local status
+
+            if git diff --quiet --no-renames "$BASE_SHA...$HEAD_SHA" -- "$directory/" .github/workflows/; then
+              changed=false
+            else
+              status=$?
+              if [[ "$status" != 1 ]]; then
+                return "$status"
+              fi
+              changed=true
+            fi
+
+            echo "$output=$changed" >> "$GITHUB_OUTPUT"
+          }
+
+          detect_changes frontend front
+          detect_changes backend back
