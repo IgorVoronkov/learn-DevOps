@@ -8,8 +8,8 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 - **Status** — In progress.
 - **Environment** — Local branch `d02-change-aware-ci-checks` and GitHub Actions.
 - **Last verified step** — Created the D02 working branch from local `main` at `8de2172` (D01 merge, PR #5). D02.1 is still open.
-- **Next action** — [D02.1](docs/stages/D02.md#d021--starting-state) — In the local terminal, check the working tree and compare `main` with a freshly fetched `origin/main`.
-- **Session handoff** — Complete one [D02 step](docs/stages/D02.md#step-checklist) per session unless the learner asks to continue.
+- **Next action** — [D02.1](stages/D02.md#d021--starting-state) — In the local terminal, check the working tree and compare `main` with a freshly fetched `origin/main`.
+- **Session handoff** — Complete one [D02 step](stages/D02.md#step-checklist) per session unless the learner asks to continue.
 
 ## Verified results and learning notes
 

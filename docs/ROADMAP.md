@@ -75,7 +75,7 @@ Check off a stage once its exit check passes.
 ### D02 Change-aware CI checks
 
 - **Start with** a working local stack and permission to push the project to GitHub.
-- **Plan** — [D02 steps, practice and exit check](docs/stages/D02.md).
+- **Plan** — [D02 steps, practice and exit check](stages/D02.md).
 - **Goal** — Check affected applications on PRs into `main`, including drafts, and require `CI result` before merging.
 
 ### D03 Image publishing
