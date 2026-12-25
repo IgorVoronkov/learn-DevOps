@@ -20,6 +20,7 @@ describe('Utility Functions', () => {
     it('должен корректно обрабатывать поисковые запросы', () => {
       expect(sanitizeSearchQuery('  Тестовый товар  ')).toBe('тестовый товар');
       expect(sanitizeSearchQuery('')).toBe('');
+      expect(sanitizeSearchQuery('   ')).toBe('');
       expect(sanitizeSearchQuery(null)).toBe('');
       expect(sanitizeSearchQuery(undefined)).toBe('');
     });
