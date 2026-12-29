@@ -6,9 +6,10 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 - **Stage** — [D02.8 CI hardening](stages/D02.8.md#d028-ci-hardening).
 - **Status** — In progress.
-- **Environment** — Local branch `d02.8-ci-hardening`. [PR #12](https://github.com/IgorVoronkov/learn-DevOps/pull/12) was closed without merging and the remote branch was deleted.
+- **Environment** — Local branch `d02.8-ci-hardening`. [PR #12](https://github.com/IgorVoronkov/learn-DevOps/pull/12) was closed without merging. GitHub has no open PRs and the remote branch is absent.
 - **Last verified step** — D02.8.1 passed in [GitHub Actions](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52632628693) at `1bdb314`.
-- **Next action** — In a new local session, start D02.8.2 on the same branch by adding a workflow concurrency group keyed by workflow and PR number in `.github/workflows/ci.yml`.
+- **D02.8.2 in progress** — Added workflow-level concurrency with `cancel-in-progress: true`. A local YAML check produced `CI-13`, `CI-13` and `CI-14` for example PR numbers 13, 13 and 14. Cancellation still needs verification in GitHub Actions.
+- **Next action** — From the local terminal, push `d02.8-ci-hardening` to `origin` once the learner explicitly requests that push. Open a new PR against `main` for the D02.8.2 check.
 
 ## Verified results and learning notes
 
