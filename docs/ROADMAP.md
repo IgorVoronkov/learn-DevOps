@@ -15,6 +15,7 @@ Check off a stage once its exit check passes.
 - [x] [S04 Server Compose configuration](#s04-server-compose-configuration)
 - [x] [D01 Local application stack](#d01-local-application-stack)
 - [x] [D02 Change-aware CI checks](#d02-change-aware-ci-checks)
+- [ ] [D02.8 CI hardening](#d028-ci-hardening)
 - [ ] [D03 Image publishing](#d03-image-publishing)
 - [ ] [D04 Automatic deployment to the VPS](#d04-automatic-deployment-to-the-vps)
 - [ ] [M01 Application metrics](#m01-application-metrics)
@@ -78,8 +79,14 @@ Check off a stage once its exit check passes.
 - **Plan** — [D02 steps, practice and exit check](stages/D02.md).
 - **Goal** — Check affected applications on PRs into `main`, including drafts, and require `CI result` before merging.
 
+### D02.8 CI hardening
+
+- **Plan** — [CI hardening steps and exit check](stages/D02.8.md#d028-ci-hardening). Work on one numbered step per session throughout D02.8, D03 and D04.
+- **Goal** — Limit CI resource use, validate Compose and workflow files, and preserve the single required check.
+
 ### D03 Image publishing
 
+- **Plan** — [Image publishing steps and exit check](stages/D02.8.md#d03-image-publishing).
 - **Start with** change-aware CI, working Dockerfiles, and access to Docker Hub.
 - **Steps** — Configure registry credentials in GitHub Actions and build and push one image per changed service after its checks pass. Tag the images with the commit SHA. Publish initial images for both services so the first server deployment can start the full stack.
 - **Practice** — Match an Actions run and commit SHA to the resulting image tag in the registry.
@@ -87,6 +94,7 @@ Check off a stage once its exit check passes.
 
 ### D04 Automatic deployment to the VPS
 
+- **Plan** — [Deployment steps and exit check](stages/D02.8.md#d04-automatic-deployment-to-the-vps).
 - **Start with** both application images in the registry, the server Compose configuration, and deployment credentials in GitHub Actions.
 - **Steps** — Install the versioned Compose file on the server, initialize both image references, and run the first deployment. Add the SSH deployment job, serialize updates to the shared `.env`, and update only the affected application image tags. Wire NGINX to the loopback upstreams and verify how to redeploy the preceding working tags if needed.
 - **Practice** — Follow a commit from the Actions run through its image tag to the running container and confirm which other service stayed on its previous tag. On the training stack, redeploy the preceding working tag, verify it, and restore the current tag.

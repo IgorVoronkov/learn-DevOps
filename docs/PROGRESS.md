@@ -4,11 +4,11 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 ## Current checkpoint
 
-- **Stage** — [D03 Image publishing](ROADMAP.md#d03-image-publishing).
+- **Stage** — [D02.8 CI hardening](stages/D02.8.md#d028-ci-hardening).
 - **Status** — Pending.
 - **Environment** — Local branch `main`.
 - **Last verified step** — D02.7 and the D02 exit check passed. The local header test matched the [PR #7 failure](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51726952569/job/159906802687) and passed after restoration.
-- **Next action** — In a new session, inspect `front/Dockerfile` and `back/Dockerfile` in the local repository to identify the build inputs for Docker Hub publishing.
+- **Next action** — In a new local session, start D02.8.1 by locating all callers of `checks.yaml` on the latest `main`. Complete only D02.8.1 in that session.
 
 ## Verified results and learning notes
 
