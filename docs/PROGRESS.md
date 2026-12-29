@@ -6,10 +6,9 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 - **Stage** — [D02.8 CI hardening](stages/D02.8.md#d028-ci-hardening).
 - **Status** — In progress.
-- **Environment** — Local branch `d02.8-ci-hardening`. [PR #12](https://github.com/IgorVoronkov/learn-DevOps/pull/12) was closed without merging. GitHub has no open PRs and the remote branch is absent.
-- **Last verified step** — D02.8.1 passed in [GitHub Actions](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52632628693) at `1bdb314`.
-- **D02.8.2 in progress** — Added workflow-level concurrency with `cancel-in-progress: true`. A local YAML check produced `CI-13`, `CI-13` and `CI-14` for example PR numbers 13, 13 and 14. Cancellation still needs verification in GitHub Actions.
-- **Next action** — From the local terminal, push `d02.8-ci-hardening` to `origin` once the learner explicitly requests that push. Open a new PR against `main` for the D02.8.2 check.
+- **Environment** — Local branch `d02.8-ci-hardening` with [PR #13](https://github.com/IgorVoronkov/learn-DevOps/pull/13) open against `main`.
+- **Last verified step** — D02.8.2 passed at `69743cc`. The updated PR cancelled the previous run and [CI result](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52635672401/job/162885373107) passed.
+- **Next action** — In a new local session, start D02.8.3 on the same branch. Compare job and step timeouts, then set the job limits in `.github/workflows/ci.yml` and `.github/workflows/checks.yml`.
 
 ## Verified results and learning notes
 
@@ -90,6 +89,9 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 ### D02.8 — CI hardening
 
+- **D02.8.2 result** — Workflow-level concurrency groups runs by workflow name and PR number. With `cancel-in-progress: true`, the empty commit `69743cc` in PR #13 triggered a [successful run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52635672401/attempts/1) and cancelled the [active run at 2d921f6](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52635586691).
+- **Evidence** — The [PR #13 rerun](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52635672401/attempts/2) and [PR #14 run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52635782354) overlapped from 23:21:01 to 23:21:23 UTC and both passed. [PR #14](https://github.com/IgorVoronkov/learn-DevOps/pull/14) closed without merging. The test branch `d02.8-ci-isolation` was retained.
+- **Learned** — Two PRs at the same commit still have different concurrency groups (`CI-13` and `CI-14`). A new run cancels an active run in its own group.
 - **Result** — D02.8.1 renamed the reusable workflow to `checks.yml` and its required input to `app-directory`. Both callers and all three working directories use the new names.
 - **Evidence** — Local YAML checks resolved the two callers to `front` and `back`. Both passed installation, lint and tests on Node.js 22 (2 frontend and 23 backend tests, 9 backend lint warnings). Supertest needed permission to open a temporary local port. The [PR #12 run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52632628693) ran all three commands for each package and passed `CI result` with both change flags true.
 - **Learned** — Each caller supplies the directory through `with`. The reusable workflow reads `inputs.app-directory` for each shell step. The package names in the npm logs confirm which application ran.
