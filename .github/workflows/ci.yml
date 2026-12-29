@@ -53,17 +53,17 @@ jobs:
     name: Frontend
     needs: changes
     if: needs.changes.outputs.frontend == 'true'
-    uses: ./.github/workflows/checks.yaml
+    uses: ./.github/workflows/checks.yml
     with:
-      context: front
+      app-directory: front
 
   backend:
     name: Backend
     needs: changes
     if: needs.changes.outputs.backend == 'true'
-    uses: ./.github/workflows/checks.yaml
+    uses: ./.github/workflows/checks.yml
     with:
-      context: back
+      app-directory: back
 
   ci_result:
     name: CI result
