@@ -9,7 +9,8 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 - **Environment** — Local branch `d02.8-ci-hardening` with [PR #13](https://github.com/IgorVoronkov/learn-DevOps/pull/13) open against `main`.
 - **Last verified step** — D02.8.2 passed at `69743cc`. The updated PR cancelled the previous run and [CI result](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52635672401/job/162885373107) passed.
 - **D02.8.3 progress** — The local CI configuration sets job timeouts of 5 minutes for `changes`, 10 for each application via `checks`, and 2 for `ci_result`. A local YAML check confirmed a limit for every job with `runs-on`. Before the change, the longest durations across three successful PR runs were 6 seconds for detection, 16 for frontend, 12 for backend and 3 for the final check. [Run 1](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52632628693) · [Run 2](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52632843230) · [Run 3](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52635672401)
-- **Next action** — After explicit push authorization, push `d02.8-ci-hardening` from the local terminal and verify in GitHub Actions that all four jobs in PR #13 succeed within their limits.
+- **D02.8.4 progress** — Local commit `999b5ad` disables credential persistence on both checkouts. YAML checks confirmed read-only contents and full history for detection. With Git transports disabled, the detection script reported both applications changed. Lint and tests passed locally on Node.js 22 with existing dependencies. Supertest needed a temporary listening port.
+- **Next action** — Once explicitly authorized, push `d02.8-ci-hardening` from the local terminal and verify all four jobs in PR #13 finish within their limits with credential persistence disabled.
 
 ## Verified results and learning notes
 
