@@ -3,7 +3,7 @@ name: Application checks
 on:
   workflow_call:
     inputs:
-      context:
+      app-directory:
         type: string
         required: true
 
@@ -23,13 +23,13 @@ jobs:
           node-version: '22'
 
       - name: Install dependencies
-        working-directory: ${{ inputs.context }}
+        working-directory: ${{ inputs.app-directory }}
         run: npm ci
 
       - name: Lint
-        working-directory: ${{ inputs.context }}
+        working-directory: ${{ inputs.app-directory }}
         run: npm run lint
 
       - name: Run tests
-        working-directory: ${{ inputs.context }}
+        working-directory: ${{ inputs.app-directory }}
         run: npm run test
