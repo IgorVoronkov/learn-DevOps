@@ -24,6 +24,8 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '22'
+          cache: npm
+          cache-dependency-path: ${{ inputs.app-directory }}/package-lock.json
 
       - name: Install dependencies
         working-directory: ${{ inputs.app-directory }}
