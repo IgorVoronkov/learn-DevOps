@@ -5,10 +5,10 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 ## Current checkpoint
 
 - **Stage** — [D02.8 CI hardening](stages/D02.8.md#d028-ci-hardening).
-- **Status** — Pending.
-- **Environment** — Local branch `main`.
-- **Last verified step** — D02.7 and the D02 exit check passed. The local header test matched the [PR #7 failure](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51726952569/job/159906802687) and passed after restoration.
-- **Next action** — In a new local session, start D02.8.1 by locating all callers of `checks.yaml` on the latest `main`. Complete only D02.8.1 in that session.
+- **Status** — In progress.
+- **Environment** — Local branch `d02.8-ci-hardening` and [draft PR #12](https://github.com/IgorVoronkov/learn-DevOps/pull/12).
+- **Last verified step** — D02.8.1 passed in [GitHub Actions](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52632628693) at `1bdb314`.
+- **Next action** — In a new local session, start D02.8.2 on the same branch by adding a workflow concurrency group keyed by workflow and PR number in `.github/workflows/ci.yml`.
 
 ## Verified results and learning notes
 
@@ -86,6 +86,12 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 - **Evidence** — `origin` points to `IgorVoronkov/learn-DevOps`. After `git fetch origin main`, `git rev-list --left-right --count main...origin/main` returned `0 0` and the comparison of `origin/main...HEAD` returned `0 2`. The [D01 merge](https://github.com/IgorVoronkov/learn-DevOps/pull/5) is the common base. GitHub also blocks branch deletion and non-fast-forward updates to `main`.
 - **Learned** — Fetch updates remote-tracking references. The two counts show commits unique to the left and right sides of the comparison.
 - **Review later** — [PR #6](https://github.com/IgorVoronkov/learn-DevOps/pull/6) closed without merging. Both [first run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51571096197) and [second run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51582682557) passed detection and skipped both applications. PR #7 verified the new shared workflow rule.
+
+### D02.8 — CI hardening
+
+- **Result** — D02.8.1 renamed the reusable workflow to `checks.yml` and its required input to `app-directory`. Both callers and all three working directories use the new names.
+- **Evidence** — Local YAML checks resolved the two callers to `front` and `back`. Both passed installation, lint and tests on Node.js 22 (2 frontend and 23 backend tests, 9 backend lint warnings). Supertest needed permission to open a temporary local port. The [PR #12 run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52632628693) ran all three commands for each package and passed `CI result` with both change flags true.
+- **Learned** — Each caller supplies the directory through `with`. The reusable workflow reads `inputs.app-directory` for each shell step. The package names in the npm logs confirm which application ran.
 
 ## Repository setup
 
