@@ -6,10 +6,10 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 - **Stage** — [D02.8 CI hardening](stages/D02.8.md#d028-ci-hardening).
 - **Status** — In progress.
-- **Environment** — [Test PR #17](https://github.com/IgorVoronkov/learn-DevOps/pull/17) is open at `96f99c8` from `d02.8-compose-test` after [PR #16](https://github.com/IgorVoronkov/learn-DevOps/pull/16) merged at `58a1bf2`. Local fix `fe64e19` is unpublished.
-- **Last verified step** — D02.8.6 accepted with merge blocking verified in Actions and recovery verified locally. No further push to the test PR is planned.
+- **Environment** — Local branch `d02.8-workflow-validation` from `main` at `58a1bf2` after [PR #16](https://github.com/IgorVoronkov/learn-DevOps/pull/16) merged. Only the course notes carried over.
+- **Last verified step** — D02.8.6 accepted with merge blocking verified in Actions and recovery verified locally.
 - **Next lesson** — D02.8.7, workflow validation.
-- **Next action** — In the next session, create a workflow validation branch from the latest `main` in the local terminal, carrying over only the course notes.
+- **Next action** — In the next session, check whether actionlint is available in the local terminal on `d02.8-workflow-validation`.
 
 ## Verified results and learning notes
 
@@ -90,9 +90,11 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 ### D02.8 — CI hardening
 
+- **D02.8.6 cleanup** — [Test PR #17](https://github.com/IgorVoronkov/learn-DevOps/pull/17) closed without merging at `96f99c8`. The local fix `fe64e19` was never pushed. Both `d02.8-compose-test` and `d02.8-compose-validation` were deleted locally and on GitHub.
+
 - **D02.8.6 test PR** — [Run at 96f99c8](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52646200535) skipped both apps. Validate Compose failed on YAML line 46 and the sole required check reported `Compose: changed=true, result=failure`. GitHub reported `BLOCKED` on the non-draft PR. The local fix passed validation and leaves only a Compose comment in the PR diff.
 
-- **D02.8.6 local test** — Only `docker-compose.yml` differs from `main` in commit `96f99c8`. An unclosed mapping on `pgdata` caused a YAML parser error. Removing the opening brace in a temporary input passed validation. Keep the comment after the fix so the PR still changes Compose.
+- **D02.8.6 local test** — Only `docker-compose.yml` differed from `main` in commit `96f99c8`. An unclosed mapping on `pgdata` caused a YAML parser error. Removing the opening brace in a temporary input passed validation.
 
 - **D02.8.6 Actions evidence** — [Run at `c48e000`](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52645288493) passed detection, both application jobs, Validate Compose (5s) and CI result. The workflow change triggered all three checks.
 
