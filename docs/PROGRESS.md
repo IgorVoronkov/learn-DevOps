@@ -6,10 +6,10 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 - **Stage** — [D02.8 CI hardening](stages/D02.8.md#d028-ci-hardening).
 - **Status** — In progress.
-- **Environment** — Local branch `d02.8-compose-validation` from `main` at `a558839` ([PR #15](https://github.com/IgorVoronkov/learn-DevOps/pull/15)). D02.8.6 changes are unpublished.
-- **Last verified step** — D02.8.5 accepted on local evidence. The first Actions run also saved both caches. Verify restoration in D02.8.8.
-- **Current lesson** — D02.8.6, Compose validation. Local verification passed. GitHub Actions verification requires explicit push approval.
-- **Next action** — Once the learner authorizes this push, publish `d02.8-compose-validation` from the local terminal for the workflow PR.
+- **Environment** — [Test PR #17](https://github.com/IgorVoronkov/learn-DevOps/pull/17) is open at `96f99c8` from `d02.8-compose-test` after [PR #16](https://github.com/IgorVoronkov/learn-DevOps/pull/16) merged at `58a1bf2`. Local fix `fe64e19` is unpublished.
+- **Last verified step** — D02.8.6 accepted with merge blocking verified in Actions and recovery verified locally. No further push to the test PR is planned.
+- **Next lesson** — D02.8.7, workflow validation.
+- **Next action** — In the next session, create a workflow validation branch from the latest `main` in the local terminal, carrying over only the course notes.
 
 ## Verified results and learning notes
 
@@ -90,7 +90,13 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 ### D02.8 — CI hardening
 
-- **D02.8.6 partial result** — Added independent Compose validation and included it in `CI result`. Verify the workflow PR in Actions, then use a separate Compose-only test PR after merge to confirm merge blocking and recovery with both app jobs skipped.
+- **D02.8.6 test PR** — [Run at 96f99c8](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52646200535) skipped both apps. Validate Compose failed on YAML line 46 and the sole required check reported `Compose: changed=true, result=failure`. GitHub reported `BLOCKED` on the non-draft PR. The local fix passed validation and leaves only a Compose comment in the PR diff.
+
+- **D02.8.6 local test** — Only `docker-compose.yml` differs from `main` in commit `96f99c8`. An unclosed mapping on `pgdata` caused a YAML parser error. Removing the opening brace in a temporary input passed validation. Keep the comment after the fix so the PR still changes Compose.
+
+- **D02.8.6 Actions evidence** — [Run at `c48e000`](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52645288493) passed detection, both application jobs, Validate Compose (5s) and CI result. The workflow change triggered all three checks.
+
+- **D02.8.6 result** — Independent Compose validation now contributes to `CI result`. The learner accepted local recovery evidence without a second Actions run on the test PR.
 - **Evidence** — In a temporary Git repository, two Compose-only revisions set only the Compose flag. Invalid YAML failed validation and the final script exited 1. The corrected file passed and the script exited 0 with both application results set to skipped. The script also rejected cancelled or unexpectedly skipped Compose, a missing flag, failed detection and individual job failures.
 - **Evidence** — The workflow detection script passed eight local Git diff cases covering Compose, the example environment, workflows, each app, both apps, documentation and backend plus example environment. The current Compose configuration passed validation with `.env.example`.
 - **Learned** — After `shift` removes the output name, `"$@"` passes the remaining file and directory paths separately to Git.
