@@ -75,6 +75,55 @@ jobs:
     with:
       app-directory: back
 
+  frontend_image:
+    name: Build frontend image
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build frontend
+        run: docker build --build-arg VITE_BACKEND_URL=/api -t ivops-frontend:ci ./front
+
+      - name: Verify the homepage requests /api/products
+        shell: bash
+        timeout-minutes: 1
+        run: |
+          container=$(docker run --rm -d -p 127.0.0.1::80 ivops-frontend:ci)
+          trap 'docker stop "$container" >/dev/null' EXIT
+          url="http://$(docker port "$container" 80/tcp)/"
+          curl -fsS --retry 5 --retry-delay 1 --retry-all-errors "$url" >/dev/null
+          google-chrome --headless --user-data-dir="$RUNNER_TEMP/chrome" \
+            --virtual-time-budget=3000 --dump-dom "$url" >/dev/null
+
+          # Only NGINX is running. Check the request path, not the API response.
+          requests=$(docker logs "$container" 2>&1 | awk '$6 == "\"GET" { print $7 }')
+          echo "$requests"
+          if ! grep -Eq '^/api/products([?]|$)' <<< "$requests"; then
+            echo "::error::The homepage did not request /api/products"
+            exit 1
+          fi
+
+  backend_image:
+    name: Build backend image
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build backend
+        run: docker build -t ivops-backend:ci ./back
+
   compose:
     name: Validate Compose
     needs: changes
@@ -117,7 +166,7 @@ jobs:
 
   ci_result:
     name: CI result
-    needs: [changes, frontend, backend, compose, workflows]
+    needs: [changes, frontend, backend, frontend_image, backend_image, compose, workflows]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 2
@@ -132,6 +181,8 @@ jobs:
           WORKFLOWS_CHANGED: ${{ needs.changes.outputs.workflows }}
           FRONTEND_RESULT: ${{ needs.frontend.result }}
           BACKEND_RESULT: ${{ needs.backend.result }}
+          FRONTEND_IMAGE_RESULT: ${{ needs.frontend_image.result }}
+          BACKEND_IMAGE_RESULT: ${{ needs.backend_image.result }}
           COMPOSE_RESULT: ${{ needs.compose.result }}
           WORKFLOWS_RESULT: ${{ needs.workflows.result }}
         run: |
@@ -157,5 +208,7 @@ jobs:
 
           check_job Frontend "$FRONTEND_CHANGED" "$FRONTEND_RESULT"
           check_job Backend "$BACKEND_CHANGED" "$BACKEND_RESULT"
+          check_job "Frontend image" "$FRONTEND_CHANGED" "$FRONTEND_IMAGE_RESULT"
+          check_job "Backend image" "$BACKEND_CHANGED" "$BACKEND_IMAGE_RESULT"
           check_job Compose "$COMPOSE_CHANGED" "$COMPOSE_RESULT"
           check_job Workflows "$WORKFLOWS_CHANGED" "$WORKFLOWS_RESULT"
