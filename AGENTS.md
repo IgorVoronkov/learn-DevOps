@@ -30,6 +30,14 @@ Check which relevant files and services already exist before starting a lesson. 
 - Start with command output, logs, or service state. Form a hypothesis from the evidence and test it before changing the configuration.
 - After resolving the issue, explain the root cause, why the fix worked, and how to recognize or prevent similar problems. If the root cause remains uncertain, say what the evidence established.
 
+## Git workflow
+
+- Check the current branch before editing files and again before committing. Never commit on `main` or push directly to `main`.
+- In each new clone, run `git config --local core.hooksPath .githooks` from the repository root to enable the [pre-commit hook](.githooks/pre-commit). It blocks local commits on `main`.
+- Use a separate branch for each pull request, including changes to documentation, configuration and workflows. If you are on `main`, create a branch from the latest `main` before editing. If you already have uncommitted changes on `main`, carry them onto the new branch.
+- Push a branch to a remote repository only when the learner explicitly requests that specific push. Each subsequent push requires a new explicit request, including updates to an open pull request. Keep commits local until then. Requests to complete a step, run CI, or open a pull request do not authorize a push.
+- Open pull requests against `main` using an already published branch. If the branch needs a push first, wait for the learner's explicit instruction. Merge only through the pull request after all required checks pass. Update local `main` from `origin/main` with `git pull --ff-only origin main`.
+
 ## Engineering practices and operational safety
 
 - Mark important details that the course omits as supplements to the current lesson. Where relevant, explain the limitations of course simplifications, how production might differ, and the trade-offs behind the current choice. Keep additional tools and architecture within the needs of the lesson.

@@ -4,11 +4,13 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 ## Current checkpoint
 
-- **Stage** — [D03 Image publishing](ROADMAP.md#d03-image-publishing).
-- **Status** — Pending.
-- **Environment** — Local branch `main`.
-- **Last verified step** — D02.7 and the D02 exit check passed. The local header test matched the [PR #7 failure](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51726952569/job/159906802687) and passed after restoration.
-- **Next action** — In a new session, inspect `front/Dockerfile` and `back/Dockerfile` in the local repository to identify the build inputs for Docker Hub publishing.
+- **Stage** — [D02.8 CI hardening](stages/D02.8.md#d028-ci-hardening).
+- **Status** — In progress.
+- **Environment** — Local branch `d02.8-ci-hardening` with [PR #13](https://github.com/IgorVoronkov/learn-DevOps/pull/13) open against `main`.
+- **Last verified step** — D02.8.2 passed at `69743cc`. The updated PR cancelled the previous run and [CI result](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52635672401/job/162885373107) passed.
+- **D02.8.3 progress** — The local CI configuration sets job timeouts of 5 minutes for `changes`, 10 for each application via `checks`, and 2 for `ci_result`. A local YAML check confirmed a limit for every job with `runs-on`. Before the change, the longest durations across three successful PR runs were 6 seconds for detection, 16 for frontend, 12 for backend and 3 for the final check. [Run 1](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52632628693) · [Run 2](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52632843230) · [Run 3](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52635672401)
+- **D02.8.4 progress** — Local commit `999b5ad` disables credential persistence on both checkouts. YAML checks confirmed read-only contents and full history for detection. With Git transports disabled, the detection script reported both applications changed. Lint and tests passed locally on Node.js 22 with existing dependencies. Supertest needed a temporary listening port.
+- **Next action** — Once explicitly authorized, push `d02.8-ci-hardening` from the local terminal and verify all four jobs in PR #13 finish within their limits with credential persistence disabled.
 
 ## Verified results and learning notes
 
@@ -86,6 +88,15 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 - **Evidence** — `origin` points to `IgorVoronkov/learn-DevOps`. After `git fetch origin main`, `git rev-list --left-right --count main...origin/main` returned `0 0` and the comparison of `origin/main...HEAD` returned `0 2`. The [D01 merge](https://github.com/IgorVoronkov/learn-DevOps/pull/5) is the common base. GitHub also blocks branch deletion and non-fast-forward updates to `main`.
 - **Learned** — Fetch updates remote-tracking references. The two counts show commits unique to the left and right sides of the comparison.
 - **Review later** — [PR #6](https://github.com/IgorVoronkov/learn-DevOps/pull/6) closed without merging. Both [first run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51571096197) and [second run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51582682557) passed detection and skipped both applications. PR #7 verified the new shared workflow rule.
+
+### D02.8 — CI hardening
+
+- **D02.8.2 result** — Workflow-level concurrency groups runs by workflow name and PR number. With `cancel-in-progress: true`, the empty commit `69743cc` in PR #13 triggered a [successful run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52635672401/attempts/1) and cancelled the [active run at 2d921f6](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52635586691).
+- **Evidence** — The [PR #13 rerun](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52635672401/attempts/2) and [PR #14 run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52635782354) overlapped from 23:21:01 to 23:21:23 UTC and both passed. [PR #14](https://github.com/IgorVoronkov/learn-DevOps/pull/14) closed without merging. The test branch `d02.8-ci-isolation` was retained.
+- **Learned** — Two PRs at the same commit still have different concurrency groups (`CI-13` and `CI-14`). A new run cancels an active run in its own group.
+- **Result** — D02.8.1 renamed the reusable workflow to `checks.yml` and its required input to `app-directory`. Both callers and all three working directories use the new names.
+- **Evidence** — Local YAML checks resolved the two callers to `front` and `back`. Both passed installation, lint and tests on Node.js 22 (2 frontend and 23 backend tests, 9 backend lint warnings). Supertest needed permission to open a temporary local port. The [PR #12 run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52632628693) ran all three commands for each package and passed `CI result` with both change flags true.
+- **Learned** — Each caller supplies the directory through `with`. The reusable workflow reads `inputs.app-directory` for each shell step. The package names in the npm logs confirm which application ran.
 
 ## Repository setup
 
