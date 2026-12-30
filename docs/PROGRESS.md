@@ -7,9 +7,9 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 - **Stage** — [D02.8 CI hardening](stages/D02.8.md#d028-ci-hardening).
 - **Status** — In progress.
 - **Environment** — Local branch `d02.8-workflow-validation` from `main` at `58a1bf2` after [PR #16](https://github.com/IgorVoronkov/learn-DevOps/pull/16) merged.
-- **Last verified step** — D02.8.6 accepted with merge blocking verified in Actions and recovery verified locally.
-- **Current lesson** — D02.8.7 implemented and tested locally. PR verification is pending.
-- **Next action** — After explicit push authorization, publish the branch and verify Validate workflows and CI result in the GitHub Actions PR run.
+- **Last verified step** — D02.8.7 passed locally and in [PR #18](https://github.com/IgorVoronkov/learn-DevOps/pull/18) at `7bcd3cb`.
+- **Next lesson** — D02.8.8, regression practice and exit check.
+- **Next action** — In the next session on the same local branch, predict the expected checks for each PR diff in the D02.8.8 matrix.
 
 ## Verified results and learning notes
 
@@ -90,7 +90,7 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 ### D02.8 — CI hardening
 
-- **D02.8.7 result** — Workflow edits trigger all four checks. The final job requires workflow validation to succeed for these edits and to skip otherwise. No push or PR yet.
+- **D02.8.7 result** — Workflow edits trigger all four checks. The final job requires workflow validation to succeed for these edits and to skip otherwise. In [PR #18 CI](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52648492986), all six jobs passed, including Validate workflows (11s) and CI result (3s).
 - **Evidence** — A temporary actionlint 1.7.12 binary passed both files. In a temporary copy, YAML parsed successfully but `backned` in `needs` produced a job-needs error (exit 1). Restoring `backend` passed (exit 0). Both macOS and Linux archives matched release checksums. ShellCheck and Pyflakes were unavailable locally.
 - **Evidence** — The actual detection and final Bash scripts passed local workflow, README, Compose and frontend diff cases. The final script rejected failures, cancellations and unexpected runs or skips of workflow validation.
 - **Learned** — Valid YAML can still reference a nonexistent job. Local linting can catch that mistake even when GitHub cannot start the workflow.
