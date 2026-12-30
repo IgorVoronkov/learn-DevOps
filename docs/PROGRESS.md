@@ -6,10 +6,10 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 - **Stage** — [D02.8 CI hardening](stages/D02.8.md#d028-ci-hardening).
 - **Status** — In progress.
-- **Environment** — Local branch `d02.8-compose-validation` from `main` at `a558839` ([PR #15](https://github.com/IgorVoronkov/learn-DevOps/pull/15)). D02.8.6 changes are unpublished.
-- **Last verified step** — D02.8.5 accepted on local evidence. The first Actions run also saved both caches. Verify restoration in D02.8.8.
-- **Current lesson** — D02.8.6, Compose validation. Local verification passed. GitHub Actions verification requires explicit push approval.
-- **Next action** — Once the learner authorizes this push, publish `d02.8-compose-validation` from the local terminal for the workflow PR.
+- **Environment** — Local branch `d02.8-workflow-validation` from `main` at `58a1bf2` after [PR #16](https://github.com/IgorVoronkov/learn-DevOps/pull/16) merged.
+- **Last verified step** — D02.8.7 passed locally and in [PR #18](https://github.com/IgorVoronkov/learn-DevOps/pull/18) at `7bcd3cb`.
+- **Next lesson** — D02.8.8, regression practice and exit check.
+- **Next action** — In the next session on the same local branch, predict the expected checks for each PR diff in the D02.8.8 matrix.
 
 ## Verified results and learning notes
 
@@ -90,7 +90,20 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 ### D02.8 — CI hardening
 
-- **D02.8.6 partial result** — Added independent Compose validation and included it in `CI result`. Verify the workflow PR in Actions, then use a separate Compose-only test PR after merge to confirm merge blocking and recovery with both app jobs skipped.
+- **D02.8.7 result** — Workflow edits trigger all four checks. The final job requires workflow validation to succeed for these edits and to skip otherwise. In [PR #18 CI](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52648492986), all six jobs passed, including Validate workflows (11s) and CI result (3s).
+- **Evidence** — A temporary actionlint 1.7.12 binary passed both files. In a temporary copy, YAML parsed successfully but `backned` in `needs` produced a job-needs error (exit 1). Restoring `backend` passed (exit 0). Both macOS and Linux archives matched release checksums. ShellCheck and Pyflakes were unavailable locally.
+- **Evidence** — The actual detection and final Bash scripts passed local workflow, README, Compose and frontend diff cases. The final script rejected failures, cancellations and unexpected runs or skips of workflow validation.
+- **Learned** — Valid YAML can still reference a nonexistent job. Local linting can catch that mistake even when GitHub cannot start the workflow.
+
+- **D02.8.6 cleanup** — [Test PR #17](https://github.com/IgorVoronkov/learn-DevOps/pull/17) closed without merging at `96f99c8`. The local fix `fe64e19` was never pushed. Both `d02.8-compose-test` and `d02.8-compose-validation` were deleted locally and on GitHub.
+
+- **D02.8.6 test PR** — [Run at 96f99c8](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52646200535) skipped both apps. Validate Compose failed on YAML line 46 and the sole required check reported `Compose: changed=true, result=failure`. GitHub reported `BLOCKED` on the non-draft PR. The local fix passed validation and leaves only a Compose comment in the PR diff.
+
+- **D02.8.6 local test** — Only `docker-compose.yml` differed from `main` in commit `96f99c8`. An unclosed mapping on `pgdata` caused a YAML parser error. Removing the opening brace in a temporary input passed validation.
+
+- **D02.8.6 Actions evidence** — [Run at `c48e000`](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52645288493) passed detection, both application jobs, Validate Compose (5s) and CI result. The workflow change triggered all three checks.
+
+- **D02.8.6 result** — Independent Compose validation now contributes to `CI result`. The learner accepted local recovery evidence without a second Actions run on the test PR.
 - **Evidence** — In a temporary Git repository, two Compose-only revisions set only the Compose flag. Invalid YAML failed validation and the final script exited 1. The corrected file passed and the script exited 0 with both application results set to skipped. The script also rejected cancelled or unexpectedly skipped Compose, a missing flag, failed detection and individual job failures.
 - **Evidence** — The workflow detection script passed eight local Git diff cases covering Compose, the example environment, workflows, each app, both apps, documentation and backend plus example environment. The current Compose configuration passed validation with `.env.example`.
 - **Learned** — After `shift` removes the output name, `"$@"` passes the remaining file and directory paths separately to Git.
