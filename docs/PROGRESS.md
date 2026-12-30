@@ -6,10 +6,10 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 - **Stage** — [D02.8 CI hardening](stages/D02.8.md#d028-ci-hardening).
 - **Status** — In progress.
-- **Environment** — Local branch `d02.8-workflow-validation` from `main` at `58a1bf2` after [PR #16](https://github.com/IgorVoronkov/learn-DevOps/pull/16) merged. Only the course notes carried over.
+- **Environment** — Local branch `d02.8-workflow-validation` from `main` at `58a1bf2` after [PR #16](https://github.com/IgorVoronkov/learn-DevOps/pull/16) merged.
 - **Last verified step** — D02.8.6 accepted with merge blocking verified in Actions and recovery verified locally.
-- **Next lesson** — D02.8.7, workflow validation.
-- **Next action** — In the next session, check whether actionlint is available in the local terminal on `d02.8-workflow-validation`.
+- **Current lesson** — D02.8.7 implemented and tested locally. PR verification is pending.
+- **Next action** — After explicit push authorization, publish the branch and verify Validate workflows and CI result in the GitHub Actions PR run.
 
 ## Verified results and learning notes
 
@@ -89,6 +89,11 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 - **Review later** — [PR #6](https://github.com/IgorVoronkov/learn-DevOps/pull/6) closed without merging. Both [first run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51571096197) and [second run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51582682557) passed detection and skipped both applications. PR #7 verified the new shared workflow rule.
 
 ### D02.8 — CI hardening
+
+- **D02.8.7 result** — Workflow edits trigger all four checks. The final job requires workflow validation to succeed for these edits and to skip otherwise. No push or PR yet.
+- **Evidence** — A temporary actionlint 1.7.12 binary passed both files. In a temporary copy, YAML parsed successfully but `backned` in `needs` produced a job-needs error (exit 1). Restoring `backend` passed (exit 0). Both macOS and Linux archives matched release checksums. ShellCheck and Pyflakes were unavailable locally.
+- **Evidence** — The actual detection and final Bash scripts passed local workflow, README, Compose and frontend diff cases. The final script rejected failures, cancellations and unexpected runs or skips of workflow validation.
+- **Learned** — Valid YAML can still reference a nonexistent job. Local linting can catch that mistake even when GitHub cannot start the workflow.
 
 - **D02.8.6 cleanup** — [Test PR #17](https://github.com/IgorVoronkov/learn-DevOps/pull/17) closed without merging at `96f99c8`. The local fix `fe64e19` was never pushed. Both `d02.8-compose-test` and `d02.8-compose-validation` were deleted locally and on GitHub.
 

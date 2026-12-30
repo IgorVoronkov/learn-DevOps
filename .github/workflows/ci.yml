@@ -20,6 +20,7 @@ jobs:
       frontend: ${{ steps.detect.outputs.frontend }}
       backend: ${{ steps.detect.outputs.backend }}
       compose: ${{ steps.detect.outputs.compose }}
+      workflows: ${{ steps.detect.outputs.workflows }}
     steps:
       - name: Check out PR history
         uses: actions/checkout@v7
@@ -40,7 +41,7 @@ jobs:
             local changed
             local status
 
-            if git diff --quiet --no-renames "$BASE_SHA...$HEAD_SHA" -- "$@" .github/workflows/; then
+            if git diff --quiet --no-renames "$BASE_SHA...$HEAD_SHA" -- "$@"; then
               changed=false
             else
               status=$?
@@ -53,9 +54,10 @@ jobs:
             echo "$output=$changed" >> "$GITHUB_OUTPUT"
           }
 
-          detect_changes frontend front/
-          detect_changes backend back/
-          detect_changes compose docker-compose.yml .env.example
+          detect_changes frontend front/ .github/workflows/
+          detect_changes backend back/ .github/workflows/
+          detect_changes compose docker-compose.yml .env.example .github/workflows/
+          detect_changes workflows .github/workflows/
 
   frontend:
     name: Frontend
@@ -88,9 +90,34 @@ jobs:
       - name: Validate Compose configuration
         run: docker compose --env-file .env.example config --quiet
 
+  workflows:
+    name: Validate workflows
+    needs: changes
+    if: needs.changes.outputs.workflows == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Validate workflows with actionlint
+        shell: bash
+        env:
+          VERSION: '1.7.12'
+          SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          archive="$RUNNER_TEMP/actionlint.tar.gz"
+          curl -fsSL --retry 2 -o "$archive" \
+            "https://github.com/rhysd/actionlint/releases/download/v${VERSION}/actionlint_${VERSION}_linux_amd64.tar.gz"
+          echo "$SHA256  $archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint"
+
   ci_result:
     name: CI result
-    needs: [changes, frontend, backend, compose]
+    needs: [changes, frontend, backend, compose, workflows]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 2
@@ -102,9 +129,11 @@ jobs:
           FRONTEND_CHANGED: ${{ needs.changes.outputs.frontend }}
           BACKEND_CHANGED: ${{ needs.changes.outputs.backend }}
           COMPOSE_CHANGED: ${{ needs.changes.outputs.compose }}
+          WORKFLOWS_CHANGED: ${{ needs.changes.outputs.workflows }}
           FRONTEND_RESULT: ${{ needs.frontend.result }}
           BACKEND_RESULT: ${{ needs.backend.result }}
           COMPOSE_RESULT: ${{ needs.compose.result }}
+          WORKFLOWS_RESULT: ${{ needs.workflows.result }}
         run: |
           if [[ "$DETECTION" != success ]]; then
             echo "::error::Change detection finished with $DETECTION"
@@ -129,3 +158,4 @@ jobs:
           check_job Frontend "$FRONTEND_CHANGED" "$FRONTEND_RESULT"
           check_job Backend "$BACKEND_CHANGED" "$BACKEND_RESULT"
           check_job Compose "$COMPOSE_CHANGED" "$COMPOSE_RESULT"
+          check_job Workflows "$WORKFLOWS_CHANGED" "$WORKFLOWS_RESULT"
