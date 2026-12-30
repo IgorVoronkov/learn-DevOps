@@ -15,7 +15,7 @@ Check off a stage once its exit check passes.
 - [x] [S04 Server Compose configuration](#s04-server-compose-configuration)
 - [x] [D01 Local application stack](#d01-local-application-stack)
 - [x] [D02 Change-aware CI checks](#d02-change-aware-ci-checks)
-- [ ] [D02.8 CI hardening](#d028-ci-hardening)
+- [x] [D02.8 CI hardening](#d028-ci-hardening)
 - [ ] [D03 Image publishing](#d03-image-publishing)
 - [ ] [D04 Automatic deployment to the VPS](#d04-automatic-deployment-to-the-vps)
 - [ ] [M01 Application metrics](#m01-application-metrics)

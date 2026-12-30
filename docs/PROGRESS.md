@@ -4,12 +4,11 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 ## Current checkpoint
 
-- **Stage** — [D02.8 CI hardening](stages/D02.8.md#d028-ci-hardening).
-- **Status** — In progress.
-- **Environment** — Local branch `d02.8-workflow-validation` from `main` at `58a1bf2` after [PR #16](https://github.com/IgorVoronkov/learn-DevOps/pull/16) merged.
-- **Last verified step** — D02.8.7 passed locally and in [PR #18](https://github.com/IgorVoronkov/learn-DevOps/pull/18) at `7bcd3cb`.
-- **Next lesson** — D02.8.8, regression practice and exit check.
-- **Next action** — In the next session on the same local branch, predict the expected checks for each PR diff in the D02.8.8 matrix.
+- **Stage** — [D03 Image publishing](stages/D02.8.md#d03-image-publishing).
+- **Status** — Pending.
+- **Environment** — Local branch `d02.8-regression-results` based on `main` at `4c1ffb1`.
+- **Last verified step** — D02.8.8 passed all six scenarios and the exit check.
+- **Next action** — In a new session with the latest course files, inspect both Dockerfiles and build contexts locally for D03.1.
 
 ## Verified results and learning notes
 
@@ -89,6 +88,12 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 - **Review later** — [PR #6](https://github.com/IgorVoronkov/learn-DevOps/pull/6) closed without merging. Both [first run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51571096197) and [second run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51582682557) passed detection and skipped both applications. PR #7 verified the new shared workflow rule.
 
 ### D02.8 — CI hardening
+
+- **Result** — D02.8.8 passed on `4c1ffb1` after [PR #18](https://github.com/IgorVoronkov/learn-DevOps/pull/18) merged. Detection and `CI result` passed in all six scenarios. Each affected job passed and each unaffected job skipped.
+- **Evidence** — The assistant verified [frontend only](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52650604834), [backend only](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52650366152), [both apps](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52650626923), [README only](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52650416840), [Compose only](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52650610705) and [workflow changes](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52649199268). The workflow run used identical CI files and included course notes.
+- **Evidence** — The [broken header assertion](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52650290627) and [invalid Compose YAML](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52650324714) failed the sole required check, `CI result`. GitHub reported `BLOCKED` for both PRs. Local Bash checks matched 528 expected outcomes, including failed detection, invalid flags, cancellations and unexpected skips.
+- **Evidence** — With unchanged lockfiles, PR #18 [saved](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52648492986) and then [restored](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52649199268) both npm caches. The key hashes matched for frontend (`abde59b7…`) and backend (`feff60a0…`). The logs reported `npm ci` times of 5s then 3s for frontend and 4s then 3s for backend.
+- **Learned** — PR #21 ran both apps after a frontend edit because the full diff still included the backend change. The unchanged concurrency rule cancelled the [older PR #13 run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52635586691) and the [newer run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52635672401/attempts/1) passed.
 
 - **D02.8.7 result** — Workflow edits trigger all four checks. The final job requires workflow validation to succeed for these edits and to skip otherwise. In [PR #18 CI](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52648492986), all six jobs passed, including Validate workflows (11s) and CI result (3s).
 - **Evidence** — A temporary actionlint 1.7.12 binary passed both files. In a temporary copy, YAML parsed successfully but `backned` in `needs` produced a job-needs error (exit 1). Restoring `backend` passed (exit 0). Both macOS and Linux archives matched release checksums. ShellCheck and Pyflakes were unavailable locally.
