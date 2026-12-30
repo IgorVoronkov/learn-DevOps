@@ -12,6 +12,7 @@ describe('Utility Functions', () => {
   describe('Валидация параметров', () => {
     it('должен корректно обрабатывать параметры пагинации', () => {
       expect(validatePagination(1, 10)).toEqual({ page: 1, limit: 10 });
+      expect(validatePagination(2, 5)).toEqual({ page: 2, limit: 5 });
       expect(validatePagination('2', '20')).toEqual({ page: 2, limit: 20 });
       expect(validatePagination(-1, 0)).toEqual({ page: 1, limit: 12 });
       expect(validatePagination('abc', 'xyz')).toEqual({ page: 1, limit: 12 });
