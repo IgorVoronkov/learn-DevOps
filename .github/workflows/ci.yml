@@ -87,8 +87,19 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
       - name: Build frontend
-        run: docker build --build-arg VITE_BACKEND_URL=/api -t ivops-frontend:ci ./front
+        uses: docker/build-push-action@v7
+        with:
+          context: front
+          build-args: VITE_BACKEND_URL=/api
+          tags: ivops-frontend:ci
+          load: true
+          push: false
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,scope=frontend,mode=max
 
       - name: Verify the homepage requests /api/products
         shell: bash
@@ -121,8 +132,17 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
       - name: Build backend
-        run: docker build -t ivops-backend:ci ./back
+        uses: docker/build-push-action@v7
+        with:
+          context: back
+          tags: ivops-backend:ci
+          push: false
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
 
   compose:
     name: Validate Compose
