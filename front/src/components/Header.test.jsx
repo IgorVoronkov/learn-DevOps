@@ -7,4 +7,4 @@ describe('Header', () => {
     expect(screen.getByText('🛍️ IT-INCUBATOR')).toBeInTheDocument();
     expect(screen.getByPlaceholderText('Поиск товаров...')).toBeInTheDocument();
   });
-}); 
+});
