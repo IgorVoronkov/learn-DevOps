@@ -4,7 +4,7 @@ Follow [Day 3](https://devops.it-incubator.io/chapter-3) in order. Completed wor
 
 ## Remaining stages
 
-- [ ] **D03 — Image publishing.** Validate image builds in CI and publish affected applications to Docker Hub with commit SHA tags; verify both initial images can be pulled.
+- [ ] **[D03 — Image publishing](stages/D03.md).** Validate image builds in CI and publish affected applications to Docker Hub with commit SHA tags. Verify both initial images can be pulled.
 - [ ] **D04 — Automatic deployment to the VPS.** Deploy from GitHub Actions, verify the application over HTTPS, preserve data and unaffected service versions, and practice manual rollback.
 - [ ] **M01 — Application metrics.** Collect backend metrics with Prometheus and display a verified application dashboard in Grafana.
 - [ ] **M02 — Container logs.** Collect logs with Grafana Alloy and Loki; find and filter new application logs in Grafana.
@@ -13,11 +13,10 @@ Follow [Day 3](https://devops.it-incubator.io/chapter-3) in order. Completed wor
 
 ## Planning
 
-Before each stage, agree on a detailed plan in `docs/stages/<stage ID>.md` and link it from the stage above. Include implementation steps, practice and an exit check. No implementation plans are active yet.
+Before each stage, agree on a detailed plan in `docs/stages/<stage ID>.md` and link it from the stage above. Include implementation steps, practice and an exit check.
 
 Carry these existing decisions into the relevant plans:
 
-- **D03:** PR builds cannot publish; trusted publishing follows successful checks on `main`. Review and pin external actions before adding credentials, configure Dependabot, and verify separate Docker build caches. Account for the frontend's build-time API URL and the difference between PR and push change detection.
 - **D04:** Verify the SSH host key, scope deployment credentials, serialize shared environment updates and preserve all intended updates across rapid merges. Use bounded readiness and content checks, review restart policies, and verify rollback and database persistence.
 - **Monitoring:** Keep Compose and monitoring configuration in Git; deliver them to the VPS without replacing application tags. Use Alloy for the new log collection setup.
 

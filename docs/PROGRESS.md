@@ -2,12 +2,12 @@
 
 [Remaining stages](ROADMAP.md) · [Completed work](RESULTS.md)
 
-- **Stage** — D03 — Image publishing.
+- **Stage** — [D03 — Image publishing](stages/D03.md). Plan approved.
 - **Status** — Pending.
-- **Environment** — Local branch `docs-simplify-course-context`, based on `main` at `aae8767`; documentation revision only.
+- **Environment** — Local branch `d03-image-publishing`. The stage plan is approved and implementation has not started.
 - **Last verified step** — D02.8.8 and its exit check passed on `4c1ffb1`; results merged in [PR #23](https://github.com/IgorVoronkov/learn-DevOps/pull/23).
-- **Next action** — In a new session with the latest course files, inspect both Dockerfiles and CI locally, then agree on `docs/stages/D03.md` before implementation.
-- **Blockers** — None recorded for D03. Registry access will be checked during planning.
+- **Next action** — Start D03.1 locally by tracing the proposed build argument `VITE_BACKEND_URL=/api` through `front/Dockerfile` to the product request in `HomePage.jsx`.
+- **Blockers** — None for D03.1. Docker Hub access remains unverified and is needed for D03.4.
 
 ## Open questions
 
