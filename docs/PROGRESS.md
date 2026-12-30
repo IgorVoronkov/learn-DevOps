@@ -6,11 +6,10 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 - **Stage** — [D02.8 CI hardening](stages/D02.8.md#d028-ci-hardening).
 - **Status** — In progress.
-- **Environment** — Local branch `d02.8-ci-hardening` with [PR #13](https://github.com/IgorVoronkov/learn-DevOps/pull/13) open against `main`.
-- **Last verified step** — D02.8.2 passed at `69743cc`. The updated PR cancelled the previous run and [CI result](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52635672401/job/162885373107) passed.
-- **D02.8.3 progress** — The local CI configuration sets job timeouts of 5 minutes for `changes`, 10 for each application via `checks`, and 2 for `ci_result`. A local YAML check confirmed a limit for every job with `runs-on`. Before the change, the longest durations across three successful PR runs were 6 seconds for detection, 16 for frontend, 12 for backend and 3 for the final check. [Run 1](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52632628693) · [Run 2](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52632843230) · [Run 3](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52635672401)
-- **D02.8.4 progress** — Local commit `999b5ad` disables credential persistence on both checkouts. YAML checks confirmed read-only contents and full history for detection. With Git transports disabled, the detection script reported both applications changed. Lint and tests passed locally on Node.js 22 with existing dependencies. Supertest needed a temporary listening port.
-- **Next action** — Once explicitly authorized, push `d02.8-ci-hardening` from the local terminal and verify all four jobs in PR #13 finish within their limits with credential persistence disabled.
+- **Environment** — Local branch `d02.8-npm-cache` based on `d02.8-ci-hardening` at `22c7796`. [PR #13](https://github.com/IgorVoronkov/learn-DevOps/pull/13) remains open at `22c7796`. Keep caching in a separate PR after #13 merges.
+- **Last verified step** — D02.8.5 accepted by the learner on local evidence at `60bd918`. GitHub Actions cache verification is deferred to D02.8.8.
+- **Next lesson** — D02.8.6, Compose validation.
+- **Next action** — Review PR #13 on GitHub for merge before opening the separate D02.8.5 PR.
 
 ## Verified results and learning notes
 
@@ -90,6 +89,15 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 - **Review later** — [PR #6](https://github.com/IgorVoronkov/learn-DevOps/pull/6) closed without merging. Both [first run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51571096197) and [second run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/51582682557) passed detection and skipped both applications. PR #7 verified the new shared workflow rule.
 
 ### D02.8 — CI hardening
+
+- **Result** — D02.8.5 completed locally by agreement with the learner. The cache change is still unpublished.
+- **Evidence** — Local YAML checks confirmed that `setup-node` uses each application's lockfile and retains `npm ci`. On Node.js 22.14.0, `npm ci --offline --no-audit --no-fund` installed 273 frontend and 590 backend packages in empty temporary directories from the local npm cache.
+- **Learned** — Changing an application's lockfile changes its cache key. The npm download cache can be reused while `npm ci` performs a clean install.
+- **Review later** — Compare cache keys, restoration logs and timings in GitHub Actions during D02.8.8.
+
+- **Result** — D02.8.3 and D02.8.4 passed. Both checkouts disable credential persistence, detection fetches full history and all runner jobs have explicit timeouts.
+- **Evidence** — [Run at `22c7796`](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52640952721) completed detection in 4s (5 min limit), frontend and backend in 18s each (10 min each), and CI result in 5s (2 min). Backend lint reported nine existing console warnings.
+- **Learned** — A job timeout covers all its steps. After checkout, local Git comparisons and application checks work without persisted Git credentials.
 
 - **D02.8.2 result** — Workflow-level concurrency groups runs by workflow name and PR number. With `cancel-in-progress: true`, the empty commit `69743cc` in PR #13 triggered a [successful run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52635672401/attempts/1) and cancelled the [active run at 2d921f6](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52635586691).
 - **Evidence** — The [PR #13 rerun](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52635672401/attempts/2) and [PR #14 run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52635782354) overlapped from 23:21:01 to 23:21:23 UTC and both passed. [PR #14](https://github.com/IgorVoronkov/learn-DevOps/pull/14) closed without merging. The test branch `d02.8-ci-isolation` was retained.
