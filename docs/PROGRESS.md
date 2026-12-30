@@ -6,10 +6,10 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 - **Stage** — [D02.8 CI hardening](stages/D02.8.md#d028-ci-hardening).
 - **Status** — In progress.
-- **Environment** — Local branch `d02.8-npm-cache` based on `d02.8-ci-hardening` at `22c7796`. [PR #13](https://github.com/IgorVoronkov/learn-DevOps/pull/13) remains open at `22c7796`. Keep caching in a separate PR after #13 merges.
-- **Last verified step** — D02.8.5 accepted by the learner on local evidence at `60bd918`. GitHub Actions cache verification is deferred to D02.8.8.
-- **Next lesson** — D02.8.6, Compose validation.
-- **Next action** — Review PR #13 on GitHub for merge before opening the separate D02.8.5 PR.
+- **Environment** — Local branch `d02.8-compose-validation` from `main` at `a558839` ([PR #15](https://github.com/IgorVoronkov/learn-DevOps/pull/15)). D02.8.6 changes are unpublished.
+- **Last verified step** — D02.8.5 accepted on local evidence. The first Actions run also saved both caches. Verify restoration in D02.8.8.
+- **Current lesson** — D02.8.6, Compose validation. Local verification passed. GitHub Actions verification requires explicit push approval.
+- **Next action** — Once the learner authorizes this push, publish `d02.8-compose-validation` from the local terminal for the workflow PR.
 
 ## Verified results and learning notes
 
@@ -90,7 +90,12 @@ Use the [roadmap checklist](ROADMAP.md#stage-checklist) to see which stages are 
 
 ### D02.8 — CI hardening
 
-- **Result** — D02.8.5 completed locally by agreement with the learner. The cache change is still unpublished.
+- **D02.8.6 partial result** — Added independent Compose validation and included it in `CI result`. Verify the workflow PR in Actions, then use a separate Compose-only test PR after merge to confirm merge blocking and recovery with both app jobs skipped.
+- **Evidence** — In a temporary Git repository, two Compose-only revisions set only the Compose flag. Invalid YAML failed validation and the final script exited 1. The corrected file passed and the script exited 0 with both application results set to skipped. The script also rejected cancelled or unexpectedly skipped Compose, a missing flag, failed detection and individual job failures.
+- **Evidence** — The workflow detection script passed eight local Git diff cases covering Compose, the example environment, workflows, each app, both apps, documentation and backend plus example environment. The current Compose configuration passed validation with `.env.example`.
+- **Learned** — After `shift` removes the output name, `"$@"` passes the remaining file and directory paths separately to Git.
+
+- **Result** — D02.8.5 completed locally by agreement with the learner. [PR #15 CI](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52641966413) passed all four jobs and saved separate npm caches for frontend and backend.
 - **Evidence** — Local YAML checks confirmed that `setup-node` uses each application's lockfile and retains `npm ci`. On Node.js 22.14.0, `npm ci --offline --no-audit --no-fund` installed 273 frontend and 590 backend packages in empty temporary directories from the local npm cache.
 - **Learned** — Changing an application's lockfile changes its cache key. The npm download cache can be reused while `npm ci` performs a clean install.
 - **Review later** — Compare cache keys, restoration logs and timings in GitHub Actions during D02.8.8.

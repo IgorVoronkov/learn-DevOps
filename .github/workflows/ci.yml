@@ -19,6 +19,7 @@ jobs:
     outputs:
       frontend: ${{ steps.detect.outputs.frontend }}
       backend: ${{ steps.detect.outputs.backend }}
+      compose: ${{ steps.detect.outputs.compose }}
     steps:
       - name: Check out PR history
         uses: actions/checkout@v7
@@ -26,7 +27,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Detect affected applications
+      - name: Detect affected checks
         id: detect
         shell: bash
         env:
@@ -35,11 +36,11 @@ jobs:
         run: |
           detect_changes() {
             local output="$1"
-            local directory="$2"
+            shift
             local changed
             local status
 
-            if git diff --quiet --no-renames "$BASE_SHA...$HEAD_SHA" -- "$directory/" .github/workflows/; then
+            if git diff --quiet --no-renames "$BASE_SHA...$HEAD_SHA" -- "$@" .github/workflows/; then
               changed=false
             else
               status=$?
@@ -52,8 +53,9 @@ jobs:
             echo "$output=$changed" >> "$GITHUB_OUTPUT"
           }
 
-          detect_changes frontend front
-          detect_changes backend back
+          detect_changes frontend front/
+          detect_changes backend back/
+          detect_changes compose docker-compose.yml .env.example
 
   frontend:
     name: Frontend
@@ -71,9 +73,24 @@ jobs:
     with:
       app-directory: back
 
+  compose:
+    name: Validate Compose
+    needs: changes
+    if: needs.changes.outputs.compose == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Validate Compose configuration
+        run: docker compose --env-file .env.example config --quiet
+
   ci_result:
     name: CI result
-    needs: [changes, frontend, backend]
+    needs: [changes, frontend, backend, compose]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 2
@@ -84,28 +101,31 @@ jobs:
           DETECTION: ${{ needs.changes.result }}
           FRONTEND_CHANGED: ${{ needs.changes.outputs.frontend }}
           BACKEND_CHANGED: ${{ needs.changes.outputs.backend }}
+          COMPOSE_CHANGED: ${{ needs.changes.outputs.compose }}
           FRONTEND_RESULT: ${{ needs.frontend.result }}
           BACKEND_RESULT: ${{ needs.backend.result }}
+          COMPOSE_RESULT: ${{ needs.compose.result }}
         run: |
           if [[ "$DETECTION" != success ]]; then
             echo "::error::Change detection finished with $DETECTION"
             exit 1
           fi
 
-          check_application() {
-            local app="$1"
+          check_job() {
+            local job="$1"
             local changed="$2"
             local result="$3"
-            echo "$app: changed=$changed, result=$result"
+            echo "$job: changed=$changed, result=$result"
 
             case "$changed:$result" in
               true:success|false:skipped) return 0 ;;
               *)
-                echo "::error::Unexpected change flag or check result for $app"
+                echo "::error::Unexpected change flag or check result for $job"
                 return 1
                 ;;
             esac
           }
 
-          check_application Frontend "$FRONTEND_CHANGED" "$FRONTEND_RESULT"
-          check_application Backend "$BACKEND_CHANGED" "$BACKEND_RESULT"
+          check_job Frontend "$FRONTEND_CHANGED" "$FRONTEND_RESULT"
+          check_job Backend "$BACKEND_CHANGED" "$BACKEND_RESULT"
+          check_job Compose "$COMPOSE_CHANGED" "$COMPOSE_RESULT"
