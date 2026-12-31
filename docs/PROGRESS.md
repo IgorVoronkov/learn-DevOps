@@ -2,13 +2,12 @@
 
 [Remaining stages](ROADMAP.md) · [Completed work](RESULTS.md)
 
-- **Stage** — [D03 — Image publishing](stages/D03.md). Plan approved.
-- **Status** — In progress.
-- **Environment** — Local Docker Desktop, branch `d03-backend-image-experiment` from `543f24c` ([PR #26](https://github.com/IgorVoronkov/learn-DevOps/pull/26) merged).
-- **Last verified step** — D03.4 local private-file review. Inspected both build contexts, configs and all 21 layers of linux/amd64 images `1d428fc3c010` and `7d70b0f7da7f`. No project credentials or private files detected. The publishing workflow has passed local simulations only.
-- **Scope** — D03.2 skipped by agreement. Existing action tags remain in use. The learner agreed to exclude `back/config.env` from the backend image.
-- **Next action** — On GitHub Actions, verify that both PR builds pass, both publishing jobs skip and `CI result` succeeds before merging.
-- **Blockers** — None. Docker Hub write access remains untested.
+- **Stage** — D04 — Automatic deployment to the VPS.
+- **Status** — Pending.
+- **Environment** — Local branch `d04-automatic-deployment` from main at `5772b5b`.
+- **Last verified step** — D03.4 [PR #28](https://github.com/IgorVoronkov/learn-DevOps/pull/28) merged. [Main CI](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52875996183) reused the npm ci layer and published only the frontend. Docker Hub confirmed the new frontend digest and unchanged backend tag and digest.
+- **Next action** — In a new session, review the current course files locally and agree on the D04 plan before implementation.
+- **Blockers** — None.
 
 ## Open questions
 
