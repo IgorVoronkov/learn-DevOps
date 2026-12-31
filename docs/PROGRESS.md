@@ -2,11 +2,11 @@
 
 [Remaining stages](ROADMAP.md) · [Completed work](RESULTS.md)
 
-- **Stage** — D04 — Automatic deployment to the VPS.
+- **Stage** — [D04 — Automatic deployment to the VPS](stages/D04.md).
 - **Status** — Pending.
-- **Environment** — Local branch `d04-automatic-deployment` from main at `5772b5b`.
+- **Environment** — Local branch `d04-automatic-deployment` from main at `5772b5b`. The VPS is intentionally powered off to save costs.
 - **Last verified step** — D03.4 [PR #28](https://github.com/IgorVoronkov/learn-DevOps/pull/28) merged. [Main CI](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52875996183) reused the npm ci layer and published only the frontend. Docker Hub confirmed the new frontend digest and unchanged backend tag and digest.
-- **Next action** — In a new session, review the current course files locally and agree on the D04 plan before implementation.
+- **Next action** — Start D04.1 locally by rechecking npm audit findings in `front/` and `back/` and identifying which dependencies reach production.
 - **Blockers** — None.
 
 ## Open questions
