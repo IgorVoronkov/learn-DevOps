@@ -10,7 +10,7 @@ const Header = ({ searchQuery, setSearchQuery }) => {
         <div className="search-container">
           <Search size={20} style={{ position: 'absolute', left: '15px', top: '50%', transform: 'translateY(-50%)', color: '#718096' }} />
           <input
-            type="text"
+            type="search"
             className="search-input"
             placeholder="Поиск товаров..."
             value={searchQuery}
