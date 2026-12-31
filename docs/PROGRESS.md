@@ -5,9 +5,9 @@
 - **Stage** — [D03 — Image publishing](stages/D03.md). Plan approved.
 - **Status** — In progress.
 - **Environment** — Local Docker Desktop, branch `d03-backend-image-experiment` from `543f24c` ([PR #26](https://github.com/IgorVoronkov/learn-DevOps/pull/26) merged).
-- **Last verified step** — D03.4 publishing credentials. GitHub API confirmed the `DOCKERHUB_TOKEN` secret exists in `docker-publish` and `DOCKERHUB_USERNAME` matches `ivoronko`. Only branch `main` is allowed, with no tags or administrator bypass.
+- **Last verified step** — D03.4 local private-file review. Inspected both build contexts, configs and all 21 layers of linux/amd64 images `1d428fc3c010` and `7d70b0f7da7f`. No project credentials or private files detected. The publishing workflow has passed local simulations only.
 - **Scope** — D03.2 skipped by agreement. Existing action tags remain in use. The learner agreed to exclude `back/config.env` from the backend image.
-- **Next action** — Locally, review change detection in `.github/workflows/ci.yml` and adapt it for pushes to `main` using the previous and new commit SHAs.
+- **Next action** — On GitHub Actions, verify that both PR builds pass, both publishing jobs skip and `CI result` succeeds before merging.
 - **Blockers** — None. Docker Hub write access remains untested.
 
 ## Open questions
