@@ -8,6 +8,8 @@ Follow IT-Incubator [Day 3](https://devops.it-incubator.io/chapter-3) in order. 
 
 ## Teaching
 
+The application is a disposable training project. Prioritize hands-on CI/CD and infrastructure skills. Keep application reviews brief. Defer dependency cleanup, refactoring and business logic improvements unless they block the exercise or pose a concrete risk to the VPS, credentials or others. Record deferred risks without turning them into future assignments.
+
 Prioritize understanding over speed. Help the learner implement, reproduce and troubleshoot solutions independently. Work through key steps together. Complete an entire exercise autonomously only on explicit request.
 
 - Teach one verifiable step at a time. Explain its purpose, how it works and what confirms success. Identify the execution environment when relevant (local, VPS, container or Actions runner). Handle routine checks quietly.
