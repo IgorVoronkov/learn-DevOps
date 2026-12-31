@@ -1,13 +1,27 @@
+# Local dependencies and generated files
 node_modules
-npm-debug.log
-.git
-.gitignore
-README.md
-.env
-.nyc_output
+.cache
+*.log
+.DS_Store
+
+# Local configuration and credentials
+**/.env
+**/.env.*
+**/*.env
+**/.npmrc
+
+# Tests, coverage and linting
+tests
+jest.config.js
+.eslint*
 coverage
 .nyc_output
 .coverage
-.cache
-.DS_Store
-*.log 
+
+# Repository and build files
+.git
+.gitignore
+README.md
+Dockerfile
+.dockerignore
+init-db.sql

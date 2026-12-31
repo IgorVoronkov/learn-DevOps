@@ -1,24 +1,23 @@
-# Многоэтапная сборка для оптимизации размера образа
-FROM node:22-alpine AS builder
-# Устанавливаем рабочую директорию
+FROM node:22-alpine AS dependencies
 WORKDIR /app
-# Копируем файлы зависимостей
-COPY package*.json ./
-# Устанавливаем зависимости
-RUN npm ci
 
-# Этап продакшена
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+
 FROM node:22-alpine AS production
-# Устанавливаем рабочую директорию
 WORKDIR /app
-# Устанавливаем curl для health check
+ENV NODE_ENV=production
+
+# The Compose health check uses curl.
 RUN apk add --no-cache curl
 
-# Копируем зависимости из builder этапа
-COPY --from=builder /app/node_modules ./node_modules
-# Копируем исходный код
-COPY . .
-# Открываем порт
+COPY --from=dependencies /app/node_modules ./node_modules
+COPY package.json server.js config.js ./
+COPY db/database.js ./db/
+COPY routes/products.js ./routes/
+COPY utils/validation.js ./utils/
+COPY scripts/setup-database.js ./scripts/
+
+USER node
 EXPOSE 3001
-# Запускаем приложение
-CMD ["sh", "-c", "node scripts/setup-database.js && npm start"]
+CMD ["sh", "-c", "node scripts/setup-database.js && exec node server.js"]
