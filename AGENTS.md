@@ -2,6 +2,8 @@
 
 Communicate with the learner in Russian. Use English for all project artifacts, including filenames, code, comments, docs, commits and UI, unless requested otherwise.
 
+In Russian chat about CI/CD, use “джоба” (feminine singular) and “джобы” (plural) for jobs. Decline the noun naturally. Preserve literal identifiers such as the YAML key `jobs`.
+
 Follow IT-Incubator [Day 3](https://devops.it-incubator.io/chapter-3) in order. Revisit Days 1–2 as needed. Keep the React frontend in `front/`, Node.js API in `back/`, `docker-compose.yml` at the root and workflows in `.github/workflows/`.
 
 ## Teaching
