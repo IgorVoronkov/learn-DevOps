@@ -5,9 +5,9 @@
 - **Stage** — [D04 — Automatic deployment to the VPS](stages/D04.md).
 - **Status** — In progress.
 - **Environment** — Local branch `d04-automatic-deployment` from main at `5772b5b`. The VPS is intentionally powered off to save costs.
-- **Last verified step** — D04.2. All services healthy with the D03 tags. Failed probe caused zero restarts, process exit caused one. PostgreSQL retained `persist-0101` across recreation. Local stack removed, `d042practice_pgdata` retained (test user and database `d042`).
-- **Next action** — Start D04.3 locally by preparing a deployment script for independent image updates in an isolated Compose project.
-- **Blockers** — None for local preparation. Verify metrics are private before public rollout in D04.5.
+- **Last verified step** — D04.3. Local selective and combined deployments passed with the D03 target tags. A missing image returned exit 1 without changing containers or version records. The disposable stack was removed. D04.2 volume `d042practice_pgdata` retains `persist-0101` (test user and database `d042`).
+- **Next action** — D04.4 on the VPS. Power on the VM and verify SSH identity, Docker, Compose, curl, Python 3 and disk space before syncing /opt/ivops.
+- **Blockers** — None identified. Keep metrics private before public rollout in D04.5.
 
 ## Deferred findings
 
