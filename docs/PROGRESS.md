@@ -4,10 +4,11 @@
 
 - **Stage** — [D04 — Automatic deployment to the VPS](stages/D04.md).
 - **Status** — In progress.
-- **Environment** — Local branch `d04-automatic-deployment` from main at `5772b5b`. The VPS is powered on; SSH port 22 is allowed from the learner's current public IP in the cloud security group.
-- **Last verified step** — D04.5. Host NGINX now proxies `https://ivops.ru` to the application: `/` to 127.0.0.1:8080 and `/api/` to 127.0.0.1:8090 with the prefix intact, `/api/metrics` returns 404 publicly while loopback metrics still work. HTTP redirects 301 to HTTPS, `/api/products?limit=1` returns `totalCount: 12`, public 8080/8090 are unreachable. Prior site file is in `~/ivops-backup-20270101/ivops.ru.before-d045`.
-- **Next action** — D04.6 locally and on the VPS. Create a dedicated deployment key, verify the SSH host key from a trusted source, and restrict deployment credentials to a GitHub Environment for `main`.
-- **Blockers** — None identified.
+- **Environment** — Local branch `d04-automatic-deployment` from main at `5772b5b`. The VPS is running. The attached `learn-devops-ssh` security group allows TCP port 22 from all IPv4 addresses.
+- **Last verified step** — [D04.5](stages/D04.md#manual-deployment). HTTPS served the frontend and API while public metrics returned 404.
+- **Current substep** — [D04.6, substep 6.1](stages/D04.6-ssh.md). Direct SSH from the Mac worked through `en0` and timed out over the VPN. The [diagnostic workflow](../.github/workflows/ssh-reachability.yml) passed actionlint 1.7.12 and five local tests. Runner connectivity remains unverified.
+- **Next action** — After explicit push approval, publish the workflow on `d04-automatic-deployment` and verify the TCP connection and SSH greeting in the GitHub Actions run. Each substep and each push require separate approval.
+- **Blockers** — The first runner test requires a push to the feature branch.
 
 ## Deferred findings
 
