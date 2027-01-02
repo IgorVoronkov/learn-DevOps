@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+# OpenSSH supplies the requested command as data. Never run it as shell code.
+if [ "${SSH_ORIGINAL_COMMAND-}" != check ]; then
+    printf '%s\n' 'Command denied' >&2
+    exit 126
+fi
+
+user=$(/usr/bin/id -un)
+if [ "$user" != deploy ] || [ ! -d /opt/ivops ]; then
+    printf '%s\n' 'Deployment check failed' >&2
+    exit 1
+fi
+printf 'user=%s\ndirectory=/opt/ivops\n' "$user"

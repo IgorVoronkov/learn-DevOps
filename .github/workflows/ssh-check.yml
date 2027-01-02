@@ -1,0 +1,79 @@
+name: Verify VPS SSH access
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ssh_check:
+    name: Check restricted SSH access
+    if: github.ref == 'refs/heads/main'
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Verify the server, deployment identity and command restrictions
+        shell: python
+        env:
+          VPS_HOST: ${{ vars.VPS_HOST }}
+          VPS_PORT: ${{ vars.VPS_PORT }}
+          VPS_USER: ${{ vars.VPS_USER }}
+          VPS_KNOWN_HOSTS: ${{ vars.VPS_KNOWN_HOSTS }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          import os
+          import subprocess
+          import tempfile
+          from pathlib import Path
+
+          for name in ("VPS_HOST", "VPS_PORT", "VPS_USER", "VPS_KNOWN_HOSTS", "VPS_SSH_KEY"):
+              if not os.environ.get(name, "").strip():
+                  raise SystemExit(f"Missing production setting: {name}")
+
+          if os.environ["VPS_USER"] != "deploy":
+              raise SystemExit("Expected the restricted deploy account.")
+
+          os.umask(0o077)
+          with tempfile.TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as directory:
+              key = Path(directory) / "id_ed25519"
+              hosts = Path(directory) / "known_hosts"
+              key.write_text(os.environ.pop("VPS_SSH_KEY").rstrip() + "\n")
+              hosts.write_text(os.environ["VPS_KNOWN_HOSTS"].rstrip() + "\n")
+
+              ssh = [
+                  "ssh", "-F", "/dev/null", "-nT",
+                  "-o", "BatchMode=yes", "-o", "ConnectTimeout=10",
+                  "-o", "StrictHostKeyChecking=yes", "-o", "UpdateHostKeys=no",
+                  "-o", f"UserKnownHostsFile={hosts}", "-o", "GlobalKnownHostsFile=/dev/null",
+                  "-o", "IdentitiesOnly=yes", "-o", "IdentityAgent=none",
+                  "-i", str(key), "-p", os.environ["VPS_PORT"],
+                  "-l", os.environ["VPS_USER"], "--", os.environ["VPS_HOST"],
+              ]
+
+              def request(command):
+                  try:
+                      result = subprocess.run(ssh + [command], text=True, capture_output=True, timeout=25)
+                  except subprocess.TimeoutExpired:
+                      raise SystemExit(f"SSH timed out during {command}.")
+                  if result.returncode == 255:
+                      if "Host key verification failed" in result.stderr:
+                          raise SystemExit("SSH host key verification failed.")
+                      if "Permission denied" in result.stderr:
+                          raise SystemExit("SSH authentication failed.")
+                      raise SystemExit(f"SSH connection failed during {command}.")
+                  return result
+
+              check = request("check")
+              if check.returncode != 0:
+                  raise SystemExit(f"SSH check failed with exit code {check.returncode}.")
+              if check.stdout != "user=deploy\ndirectory=/opt/ivops\n":
+                  raise SystemExit("Unexpected deployment identity or directory.")
+              print("Verified SSH host key and authenticated as deploy.")
+              print(check.stdout, end="")
+
+              # A connection error must never count as a command rejection.
+              denied = request("id")
+              if denied.returncode != 126 or denied.stdout or denied.stderr != "Command denied\n":
+                  raise SystemExit("Expected the VPS to reject id with exit code 126.")
+              print("The VPS rejected id with exit code 126.")

@@ -60,6 +60,14 @@ These are previously verified outcomes, not a fresh audit of the VPS or GitHub s
 - **Evidence** — Six regression scenarios passed: [frontend](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52650604834), [backend](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52650366152), [both](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52650626923), [docs](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52650416840), [Compose](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52650610705), [workflows and cache restoration](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52649199268). [Broken test](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52650290627) and [invalid Compose](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52650324714) blocked merging; 528 local final-check cases matched expectations.
 - **Learned** — Concurrency isolates PRs; npm caching still requires `npm ci`; valid YAML can contain invalid workflow references. Required checks must reject failed detection, invalid flags, cancellation and unexpected skips.
 
+## D03 — Image publishing
+
+- **Result** — PRs build affected images without publishing. Pushes to `main` rerun applicable checks and require a successful `CI result` before publishing full SHA tags through the main-only `docker-publish` environment. The backend runs as `node` without development dependencies or `config.env`. The VPS was unchanged.
+- **Evidence** — [PR #27 checks](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52873638828) skipped publication. The [initial main run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52873900502) published both images. Anonymous pulls matched both digests. The [frontend-only run](https://github.com/IgorVoronkov/learn-DevOps/actions/runs/52875996183) reused the Docker dependency layer and published only the frontend. The backend digest stayed unchanged. Local simulations covered failed checks.
+- **Deployment inputs** — Verified linux/amd64 images after PR #28 are `ivoronko/ivops-frontend:5772b5b60c0fa71635abfe9ad6da7d319fa595a6` and `ivoronko/ivops-backend:6bae53ca43f9d86c5a1010b5a2826f1ce688e573`. Vite embedded `/api`. Host NGINX must forward `/api/` requests to the backend.
+- **Learned** — Track each service's image tag independently. Source-only changes can reuse the Docker layer for `npm ci` while rebuilding the bundle.
+- **Scope** — By agreement, skipped D03.2 and separate live publication tests for backend-only, both-application and documentation-only changes. The initial workflow change triggered both builds.
+
 ## Local development notes
 
 CI and both Dockerfiles use Node.js 22. In the learner's shell, Homebrew previously took precedence over nvm; `nvm use 22` followed by `export PATH="$NVM_BIN:$PATH"` selected the intended version. Last recorded tests: 2 frontend (Vitest), 23 backend (Jest), with 9 existing backend lint warnings.

@@ -4,8 +4,7 @@ Follow [Day 3](https://devops.it-incubator.io/chapter-3) in order. Completed wor
 
 ## Remaining stages
 
-- [ ] **[D03 — Image publishing](stages/D03.md).** Validate image builds in CI and publish affected applications to Docker Hub with commit SHA tags. Verify both initial images can be pulled.
-- [ ] **D04 — Automatic deployment to the VPS.** Deploy from GitHub Actions, verify the application over HTTPS, preserve data and unaffected service versions, and practice manual rollback.
+- [ ] **[D04 — Automatic deployment to the VPS](stages/D04.md).** Deploy from GitHub Actions, verify the application over HTTPS, preserve data and unaffected service versions, and practice manual rollback.
 - [ ] **M01 — Application metrics.** Collect backend metrics with Prometheus and display a verified application dashboard in Grafana.
 - [ ] **M02 — Container logs.** Collect logs with Grafana Alloy and Loki; find and filter new application logs in Grafana.
 - [ ] **M03 — Grafana over HTTPS.** Provide authenticated access through a dedicated hostname with a valid certificate and working metrics and logs.

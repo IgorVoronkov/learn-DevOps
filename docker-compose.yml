@@ -1,6 +1,7 @@
 services:
   db:
     image: postgres:16
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${DB_USER}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
@@ -15,6 +16,7 @@ services:
 
   backend:
     image: ${BACKEND_IMAGE}
+    restart: unless-stopped
     environment:
       DB_HOST: db
       DB_PORT: 5432
@@ -35,11 +37,18 @@ services:
 
   frontend:
     image: ${FRONTEND_IMAGE}
+    restart: unless-stopped
     depends_on:
       backend:
         condition: service_healthy
     ports:
       - "127.0.0.1:8080:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
 
 volumes:
   pgdata:

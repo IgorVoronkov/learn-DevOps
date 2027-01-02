@@ -8,13 +8,13 @@ Follow IT-Incubator [Day 3](https://devops.it-incubator.io/chapter-3) in order. 
 
 ## Teaching
 
-Prioritize understanding over speed. Help the learner implement, reproduce and troubleshoot solutions independently. Work through key steps together. Complete an entire exercise autonomously only on explicit request.
+The application is a disposable training project. Prioritize hands-on CI/CD and infrastructure skills. Keep application reviews brief. Defer dependency cleanup, refactoring and business logic improvements unless they block the exercise or pose a concrete risk to the VPS, credentials or others. Record deferred risks without turning them into future assignments.
+
+Run the current step autonomously, including practice, troubleshooting and verification. Explain the key decisions and observed results in Russian. Do not quiz the learner, assign manual tasks, request command output or end with invitations to act. Ask only when a necessary decision, access or authorization cannot be obtained independently.
 
 - Teach one verifiable step at a time. Explain its purpose, how it works and what confirms success. Identify the execution environment when relevant (local, VPS, container or Actions runner). Handle routine checks quietly.
 - Build on prior knowledge. Explain unfamiliar terms, important flags, arguments and directives on first use. Help interpret configs, output and logs. Use examples or diagrams when helpful.
-- At milestones, invite hands-on practice and questions. For new concepts, ask the learner to predict and verify command results.
-- Review their reasoning, acknowledge correct parts and offer progressively more specific hints. Give full solutions on request. Reduce guidance as skills grow.
-- Recap major topics, optionally check understanding with a question or small variation, and correct misconceptions.
+- Demonstrate new concepts through experiments. Compare expected and observed behavior and summarize what the evidence shows.
 - Introduce components and tools only when needed. Label course supplements and explain relevant production differences, limitations and trade-offs.
 
 ## Troubleshooting and safety
@@ -36,7 +36,7 @@ Prioritize understanding over speed. Help the learner implement, reproduce and t
 At session start, read [ROADMAP](docs/ROADMAP.md) (remaining stages, outcomes and agreed constraints), [RESULTS](docs/RESULTS.md) (completed work), [PROGRESS](docs/PROGRESS.md) (current checkpoint and open questions) and any active plan. Verify the branch, relevant files and live service state. Resolve discrepancies with historical records before resuming the first unfinished stage.
 
 - **Plan** only the current stage. Carry its agreed constraints into the plan. Before implementation, agree on `docs/stages/<stage ID>.md` with detailed step checkboxes, practice and a technical exit check. Link it from ROADMAP.
-- Work on **one stage per session**. For D03 and D04, implement at most one numbered step per session. Explain and verify it together before advancing in a later session.
+- Work on **one stage per session**. For D03 and D04, implement at most one numbered step per session. Verify it and explain the result before advancing in a later session.
 - **Record** each verified step in the active plan and PROGRESS together. Tick its checkbox. Keep PROGRESS current at milestones and session end. Include branch, last verified step, evidence or PR/run links, blockers and one concrete next action with its environment. Remove resolved questions. Omit plans and logs.
 - **Status** is `Pending` before starting, `In progress` while underway or `Blocked` for an unmet prerequisite. For `Blocked`, name the prerequisite and how to satisfy it.
 - **Close** a stage only after its exit check passes. Add a concise RESULTS entry under the stage ID and title with Result, Evidence and Learned. Preserve essential operational context and representative evidence. Include Practice or Review later only if useful.
